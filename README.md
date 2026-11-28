@@ -24,6 +24,10 @@ The backend's admin sign-in is also the OAuth server of its read-only DB MCP (`P
 
 It's a single-page app: `vercel.json` rewrites every path to `index.html`, so a direct link or a refresh on `/members`, `/login` or `/oauth/consent` loads the app instead of Vercel's 404 (files that exist, like `/assets/*`, are still served as they are). `VITE_API_URL` is read at build time: after changing it in Vercel, redeploy.
 
+## Releasing
+
+Add the version's section to `CHANGELOG.md`, bump `version` in `package.json`, and merge `dev` into `main`. The `release` workflow (`.github/workflows/release.yml`, same as the backend's) tags the merge commit `vX.Y.Z` and publishes the GitHub release with that section as its notes. A merge that doesn't bump the version releases nothing; a missing section fails the run and tags nothing (add it and push to `main` again). To redo a release's notes, run the workflow by hand with its tag.
+
 ## Structure
 
 ```
