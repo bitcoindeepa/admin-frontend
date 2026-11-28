@@ -12,6 +12,22 @@ bun run dev
 
 Sign-in uses the backend's Better Auth (`/api/admin-auth`). Only admins can sign in; create the first one on the backend with `bun run admin:create --email <email> --name "<name>"`, then add others from the **Admins** page.
 
+## Connecting Claude (DB MCP)
+
+The backend's admin sign-in is also the OAuth server of its read-only DB MCP (`POST /mcp`, backend `docs/mcp.md`). When an admin connects Claude, the backend sends them to `/login` (the sign-in continues the OAuth request: `oauthProviderClient()` in `auth-client.ts` sends the page's signed query along) and then to `/oauth/consent` to allow the client once. Both pages only act on a request the backend signed.
+
+## Audit Log
+
+`/audit-log` reads the backend's audit trail (`GET /admin/audit-log`): every dashboard request, sign-in (failed ones too), sign-out, MCP client consent and DB MCP query, with the admin, IP and result. Filters live in the URL like the other lists; **Details** shows everything an entry recorded.
+
+## Deploying (Vercel)
+
+It's a single-page app: `vercel.json` rewrites every path to `index.html`, so a direct link or a refresh on `/members`, `/login` or `/oauth/consent` loads the app instead of Vercel's 404 (files that exist, like `/assets/*`, are still served as they are). `VITE_API_URL` is read at build time: after changing it in Vercel, redeploy.
+
+## Releasing
+
+Add the version's section to `CHANGELOG.md`, bump `version` in `package.json`, and merge `dev` into `main`. The `release` workflow (`.github/workflows/release.yml`, same as the backend's) tags the merge commit `vX.Y.Z` and publishes the GitHub release with that section as its notes. A merge that doesn't bump the version releases nothing; a missing section fails the run and tags nothing (add it and push to `main` again). To redo a release's notes, run the workflow by hand with its tag.
+
 ## Structure
 
 ```
