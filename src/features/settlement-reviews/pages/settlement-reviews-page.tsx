@@ -1,6 +1,11 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { BanIcon, CheckCircle2Icon, RotateCcwIcon } from "lucide-react"
+import {
+  BanIcon,
+  CheckCircle2Icon,
+  RotateCcwIcon,
+  Undo2Icon,
+} from "lucide-react"
 import { Link } from "react-router"
 
 import { Badge } from "@/components/ui/badge"
@@ -185,11 +190,11 @@ export function SettlementReviewsPage() {
                     action: { type: "retry", paymentId: item.paymentId },
                     title: "Retry settlement",
                     description:
-                      "Settlement sends it again within a minute, with the same memo as before. A large amount may need approval in the bot.",
+                      "Settlement sends it again within a minute, with the same memo as before. When an earlier attempt's outcome is unknown it checks the member's bot history first, and sends nothing while that history can't be read. A large amount may need approval in the bot.",
                     warning:
                       item.failure === null
-                        ? `No outcome was recorded for an earlier attempt, so it may have gone out under another memo, which the bot wouldn't catch. Check the member's bot history for a transfer with "Ref: ${item.paymentId}" first, and don't retry if there is one.`
-                        : "Check the member's bot history has no transfer for this payment before retrying.",
+                        ? `An earlier attempt's outcome wasn't recorded, so it may have gone out under another memo. Check the member's bot history for a transfer with "Ref: ${item.paymentId}" before retrying.`
+                        : undefined,
                     details: [
                       ["Payment", item.paymentId],
                       ["Member", item.member?.name ?? "Unknown"],
@@ -211,7 +216,7 @@ export function SettlementReviewsPage() {
 
       <Section
         title="Held one-time buys"
-        description="Paid twice, paid late or over the member's daily limit. Release it to settle, or refund it in PayHere."
+        description="Paid twice, paid late or over the member's daily limit. Release it to settle, or refund it in PayHere and mark it refunded here."
         queue={data.heldBuys}
         empty="No held buys"
         head={["Payment", "Member", "Amount", "Why it's held", "Paid", ""]}
@@ -231,7 +236,7 @@ export function SettlementReviewsPage() {
               {item.holdReason}
             </TableCell>
             <TableCell>{when(item.createdAt)}</TableCell>
-            <TableCell className="text-right">
+            <TableCell className="space-x-2 text-right whitespace-nowrap">
               <Button
                 size="sm"
                 variant="outline"
@@ -243,7 +248,7 @@ export function SettlementReviewsPage() {
                     },
                     title: "Release hold",
                     description:
-                      "Settlement will pay this buy's sats. If it should be refunded instead, refund it in PayHere and leave it held.",
+                      "Settlement will pay this buy's sats. If it should be refunded instead, refund it in PayHere and use Refunded in PayHere.",
                     details: [
                       ["Payment", item.paymentId],
                       ["Member", item.member?.name ?? "Unknown"],
@@ -257,6 +262,32 @@ export function SettlementReviewsPage() {
               >
                 <CheckCircle2Icon />
                 Release
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  setPending({
+                    action: {
+                      type: "mark-refunded",
+                      paymentId: item.paymentId,
+                    },
+                    title: "Refunded in PayHere",
+                    description:
+                      "Only once the refund shows in the PayHere portal. Records that this buy was refunded: it is never settled and leaves this list. Nothing is sent to PayHere.",
+                    details: [
+                      ["Payment", item.paymentId],
+                      ["Member", item.member?.name ?? "Unknown"],
+                      ["Amount", lkr(item.grossLkr)],
+                      ["Held because", item.holdReason],
+                    ],
+                    confirmLabel: "It's refunded",
+                    done: "Marked as refunded",
+                  })
+                }
+              >
+                <Undo2Icon />
+                Refunded in PayHere
               </Button>
             </TableCell>
           </TableRow>

@@ -87,6 +87,7 @@ export const pendingSettlementReviewsQueryOptions = () =>
 export type ReviewAction =
   | { type: "retry"; paymentId: string }
   | { type: "release-hold"; paymentId: string }
+  | { type: "mark-refunded"; paymentId: string }
   | { type: "cancel-plan"; subscriptionId: string; alreadyCancelled: boolean }
 
 const actionRequest = (action: ReviewAction) => {
@@ -98,6 +99,10 @@ const actionRequest = (action: ReviewAction) => {
     case "release-hold":
       return apiPost(
         `/admin/settlement-reviews/payments/${encodeURIComponent(action.paymentId)}/release-hold`
+      )
+    case "mark-refunded":
+      return apiPost(
+        `/admin/settlement-reviews/payments/${encodeURIComponent(action.paymentId)}/mark-refunded`
       )
     case "cancel-plan":
       return apiPost(
