@@ -44,7 +44,7 @@ export function MembersPage() {
   const pastLastPage = data && data.items.length === 0 && data.total > 0
 
   return (
-    <div className="flex flex-col gap-4 p-4 lg:p-6">
+    <div className="flex flex-col gap-4">
       <MembersFilters />
       <Card>
         <CardContent className="flex flex-col gap-4">

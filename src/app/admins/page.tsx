@@ -21,7 +21,7 @@ export function AdminsPage() {
   })
 
   return (
-    <div className="flex flex-col gap-4 p-4 lg:p-6">
+    <div className="flex flex-col gap-4">
       <div className="flex justify-end">
         <Button onClick={() => setAdding(true)}>
           <UserPlusIcon />

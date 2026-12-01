@@ -70,7 +70,7 @@ export function BankReviewsPage() {
   const selected = data?.items.find((r) => r.id === reviewId) ?? null
 
   return (
-    <div className="flex flex-col gap-4 p-4 lg:p-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <Tabs
           value={filters.status}
