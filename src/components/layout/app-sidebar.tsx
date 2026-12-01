@@ -1,5 +1,7 @@
 import * as React from "react"
+import { useQuery } from "@tanstack/react-query"
 import {
+  HourglassIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
@@ -12,6 +14,7 @@ import { Link } from "react-router"
 import { NavMain, type NavItem } from "@/components/layout/nav-main"
 import { NavUser } from "@/components/layout/nav-user"
 import { Logo } from "@/components/logo"
+import { pendingSettlementReviewsQueryOptions } from "@/features/settlement-reviews"
 import {
   Sidebar,
   SidebarContent,
@@ -22,16 +25,27 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 
-const navItems: NavItem[] = [
+const baseNavItems: NavItem[] = [
   { title: "Dashboard", url: "/dashboard", icon: <LayoutDashboardIcon /> },
   { title: "Members", url: "/members", icon: <UsersIcon /> },
   { title: "Transactions", url: "/transactions", icon: <ReceiptTextIcon /> },
   { title: "Bank Reviews", url: "/bank-reviews", icon: <LandmarkIcon /> },
+  {
+    title: "Settlement Reviews",
+    url: "/settlement-reviews",
+    icon: <HourglassIcon />,
+  },
   { title: "Admins", url: "/admins", icon: <ShieldUserIcon /> },
   { title: "Audit Log", url: "/audit-log", icon: <ScrollTextIcon /> },
 ]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { data: settlement } = useQuery(pendingSettlementReviewsQueryOptions())
+  const navItems = baseNavItems.map((item) =>
+    item.url === "/settlement-reviews" && settlement?.pending
+      ? { ...item, badge: settlement.pending }
+      : item
+  )
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>

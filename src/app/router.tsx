@@ -11,6 +11,7 @@ import {
 import { BankReviewsPage } from "@/features/bank-reviews"
 import { DashboardPage } from "@/features/dashboard"
 import { MembersPage } from "@/features/members"
+import { SettlementReviewsPage } from "@/features/settlement-reviews"
 import { TransactionsPage } from "@/features/transactions"
 
 import { AppLayout } from "./layouts/app-layout"
@@ -51,6 +52,11 @@ export const router = createBrowserRouter([
             path: "bank-reviews",
             Component: BankReviewsPage,
             handle: { title: "Bank Reviews" },
+          },
+          {
+            path: "settlement-reviews",
+            Component: SettlementReviewsPage,
+            handle: { title: "Settlement Reviews" },
           },
           {
             path: "admins",
