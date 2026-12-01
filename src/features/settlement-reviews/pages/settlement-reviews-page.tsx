@@ -185,7 +185,11 @@ export function SettlementReviewsPage() {
                     action: { type: "retry", paymentId: item.paymentId },
                     title: "Retry settlement",
                     description:
-                      "Settlement sends it again within a minute. It checks the bot first when an earlier attempt's outcome is unknown, and the bot refuses a second send with the same memo, so it can't pay twice. A large amount may need approval in the bot.",
+                      "Settlement sends it again within a minute, with the same memo as before. A large amount may need approval in the bot.",
+                    warning:
+                      item.failure === null
+                        ? `No outcome was recorded for an earlier attempt, so it may have gone out under another memo, which the bot wouldn't catch. Check the member's bot history for a transfer with "Ref: ${item.paymentId}" first, and don't retry if there is one.`
+                        : "Check the member's bot history has no transfer for this payment before retrying.",
                     details: [
                       ["Payment", item.paymentId],
                       ["Member", item.member?.name ?? "Unknown"],
