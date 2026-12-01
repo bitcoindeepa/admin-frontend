@@ -1,4 +1,4 @@
-import type { AuditAction, AuditEntry } from "../api/audit-log"
+import type { AuditAction, AuditEntry } from "../types"
 
 export const actionLabel: Record<AuditAction, string> = {
   READ: "Read",

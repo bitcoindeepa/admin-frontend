@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/sheet"
 import { formatDateTime } from "@/lib/format"
 
-import type { AuditEntry } from "../api/audit-log"
+import type { AuditEntry } from "../types"
 import { actionLabel, describeEntry } from "./describe-entry"
 
 function Row({

@@ -33,15 +33,24 @@ Add the version's section to `CHANGELOG.md`, bump `version` in `package.json`, a
 ```
 src/
   app/          # providers, router, layouts, app-level pages
-  features/     # one folder per feature: api/, components/, hooks/, pages/, index.ts
-    auth/
-    dashboard/
-  components/   # shared: ui/ (shadcn), layout/ (sidebar, header), data-table/ (TanStack Table)
-  hooks/ lib/   # shared hooks and helpers
+  features/     # one folder per feature, imported only through its index.ts
+    <feature>/
+      api/      # one function per backend endpoint
+      hooks/    # use-<feature>.ts (queries + mutations), use-<feature>-filters.ts (nuqs)
+      components/
+      pages/
+      types.ts  # API types and enums
+      index.ts
+  components/   # shared: ui/ (shadcn), data-table/, app-sidebar, app-header, page-header, status-badge
+  hooks/ lib/   # shared hooks and helpers (lib/api.ts: apiFetch / apiPost)
 ```
 
 Features import each other only through their `index.ts`.
 
 ## Tables
 
-All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `features/members`).
+All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `features/members/pages/members-page.tsx`). Below `md` the same table renders as cards: set `meta.mobileRole` (`title`, `subtitle`, `aside`, `hidden`) on a column to place it. Pass `onRowClick` to open a details sheet, with the open row id in the URL too.
+
+## Page layout
+
+Every page has the same shape: `PageHeader` (icon, title, description, Refresh), filters, the table, a details `Sheet` on row click, and `Dialog` / `AlertDialog` for actions.

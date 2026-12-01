@@ -16,7 +16,7 @@ import {
   type AuditAction,
   type AuditOutcome,
   type AuditSource,
-} from "../api/audit-log"
+} from "../types"
 import { useAuditLogFilters } from "../hooks/use-audit-log-filters"
 import { actionLabel } from "./describe-entry"
 

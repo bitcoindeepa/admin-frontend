@@ -3,11 +3,13 @@ import { useQuery } from "@tanstack/react-query"
 import {
   BanIcon,
   CheckCircle2Icon,
+  HourglassIcon,
   RotateCcwIcon,
   Undo2Icon,
 } from "lucide-react"
 import { Link } from "react-router"
 
+import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -117,14 +119,29 @@ function Section<T>({
  * review" Telegram reminder, with buttons for the fixes.
  */
 export function SettlementReviewsPage() {
-  const { data, isPending, isError, error } = useQuery(
+  const { data, isPending, isError, error, refetch, isRefetching } = useQuery(
     settlementReviewsQueryOptions()
   )
   const [pending, setPending] = useState<PendingAction | null>(null)
 
+  const header = (
+    <PageHeader
+      icon={HourglassIcon}
+      title="Settlement Reviews"
+      description={
+        data?.total
+          ? `${data.total} item${data.total === 1 ? "" : "s"} waiting for a human`
+          : "Payments, buys, plans and sales that need a human"
+      }
+      onRefresh={() => void refetch()}
+      refreshing={isRefetching}
+    />
+  )
+
   if (isPending) {
     return (
-      <div className="flex flex-col gap-4 p-4 lg:p-6">
+      <div className="space-y-6">
+        {header}
         <Skeleton className="h-48 w-full" />
         <Skeleton className="h-48 w-full" />
       </div>
@@ -132,14 +149,18 @@ export function SettlementReviewsPage() {
   }
   if (isError) {
     return (
-      <p className="p-4 text-sm text-destructive lg:p-6">
-        Couldn&apos;t load the review queues: {error.message}
-      </p>
+      <div className="space-y-6">
+        {header}
+        <p className="text-sm text-destructive">
+          Couldn&apos;t load the review queues: {error.message}
+        </p>
+      </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-4 p-4 lg:p-6">
+    <div className="space-y-6">
+      {header}
       {data.total === 0 && (
         <p className="text-sm text-muted-foreground">
           Nothing is waiting for a human.
