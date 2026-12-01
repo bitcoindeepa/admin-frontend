@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
 
 import {
@@ -19,11 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { formatDay, formatLkr, formatNumber } from "@/lib/format"
 
-import {
-  ANALYTICS_RANGES,
-  dailyQueryOptions,
-  type AnalyticsRange,
-} from "../api/analytics"
+import { useDailyAnalytics } from "../hooks/use-analytics"
+import { ANALYTICS_RANGES, type AnalyticsRange } from "../types"
 import { useAnalyticsRange } from "../hooks/use-analytics-range"
 
 const chartConfig = {
@@ -33,7 +29,7 @@ const chartConfig = {
 
 export function CollectedChart() {
   const [range, setRange] = useAnalyticsRange()
-  const { data, isPending, isError, error } = useQuery(dailyQueryOptions(range))
+  const { data, isPending, isError, error } = useDailyAnalytics(range)
 
   const total = data?.reduce((sum, day) => sum + day.grossLkr, 0) ?? 0
   const payments = data?.reduce((sum, day) => sum + day.payments, 0) ?? 0

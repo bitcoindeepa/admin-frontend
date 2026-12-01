@@ -8,7 +8,7 @@ import {
 
 import { PAGE_SIZES } from "@/components/data-table"
 
-import { AUDIT_ACTIONS, AUDIT_OUTCOMES, AUDIT_SOURCES } from "../api/audit-log"
+import { AUDIT_ACTIONS, AUDIT_OUTCOMES, AUDIT_SOURCES } from "../types"
 
 const filterParsers = {
   page: parseAsInteger.withDefault(1),

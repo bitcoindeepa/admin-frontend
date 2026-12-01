@@ -8,7 +8,7 @@ import {
 
 import { PAGE_SIZES } from "@/components/data-table"
 
-import { TRANSACTION_KINDS, TRANSACTION_STATUSES } from "../api/transactions"
+import { TRANSACTION_KINDS, TRANSACTION_STATUSES } from "../types"
 
 const filterParsers = {
   page: parseAsInteger.withDefault(1),
@@ -18,6 +18,8 @@ const filterParsers = {
   from: parseAsString,
   to: parseAsString,
   q: parseAsString,
+  /** Transaction open in the details sheet */
+  tx: parseAsString,
 }
 
 /**

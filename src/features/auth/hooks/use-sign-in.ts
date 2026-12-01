@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { authClient } from "../api/auth-client"
-import { sessionQueryOptions } from "../api/session"
+import { sessionQueryOptions } from "./use-session"
 
 export interface SignInInput {
   email: string

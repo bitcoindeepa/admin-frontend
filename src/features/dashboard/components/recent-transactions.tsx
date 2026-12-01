@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query"
 import { ArrowRightIcon } from "lucide-react"
 import { Link } from "react-router"
 
@@ -12,15 +11,13 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  TransactionsTable,
-  transactionsQueryOptions,
-} from "@/features/transactions"
+import { TransactionsTable } from "@/features/transactions"
+import { useTransactions } from "@/features/transactions"
 
 export function RecentTransactions() {
-  const { data, isPending, isError, error } = useQuery(
-    transactionsQueryOptions({ pageSize: 10 })
-  )
+  const { data, isPending, isError, error } = useTransactions({
+    pageSize: 10,
+  })
 
   return (
     <Card>

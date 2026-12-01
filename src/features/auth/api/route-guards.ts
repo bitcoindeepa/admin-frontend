@@ -1,9 +1,9 @@
 import { redirect, type LoaderFunctionArgs } from "react-router"
 
-import { queryClient } from "@/lib/query-client"
-
+import { sessionQueryOptions } from "../hooks/use-session"
+import { isAdmin } from "./session"
 import { hasOAuthRequest } from "./auth-client"
-import { isAdmin, sessionQueryOptions } from "./session"
+import { queryClient } from "@/lib/query-client"
 
 /**
  * Only allow same-app paths as post-login redirects. Resolving against our own

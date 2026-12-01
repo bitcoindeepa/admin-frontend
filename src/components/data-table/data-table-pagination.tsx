@@ -31,20 +31,37 @@ export function DataTablePagination<TData extends RowData>({
   const first = total === 0 ? 0 : pageIndex * pageSize + 1
   const last = Math.min((pageIndex + 1) * pageSize, total)
 
+  const pageCount = Math.max(1, table.getPageCount())
+
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <span className="text-muted-foreground">
-        {total === 0
-          ? "No results"
-          : `Showing ${formatNumber(first)}–${formatNumber(last)} of ${formatNumber(total)}`}
-      </span>
-      <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
+        <span className="text-sm text-muted-foreground">
+          {total === 0 ? (
+            "No results"
+          ) : (
+            <>
+              Showing{" "}
+              <span className="font-medium text-foreground">
+                {formatNumber(first)}
+              </span>{" "}
+              to{" "}
+              <span className="font-medium text-foreground">
+                {formatNumber(last)}
+              </span>{" "}
+              of{" "}
+              <span className="font-medium text-foreground">
+                {formatNumber(total)}
+              </span>
+            </>
+          )}
+        </span>
         <Select
           items={sizeItems}
           value={String(pageSize)}
           onValueChange={(value) => table.setPageSize(Number(value))}
         >
-          <SelectTrigger size="sm" className="w-32" aria-label="Rows per page">
+          <SelectTrigger className="h-9 w-30" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -55,27 +72,52 @@ export function DataTablePagination<TData extends RowData>({
             ))}
           </SelectContent>
         </Select>
-        <span className="tabular-nums">
-          Page {formatNumber(pageIndex + 1)} of{" "}
-          {formatNumber(Math.max(1, table.getPageCount()))}
-        </span>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 sm:justify-start">
         <Button
           variant="outline"
-          size="icon-sm"
-          aria-label="Previous page"
+          size="sm"
+          className="hidden sm:inline-flex"
+          disabled={!table.getCanPreviousPage()}
+          onClick={() => table.setPageIndex(0)}
+        >
+          First
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
           disabled={!table.getCanPreviousPage()}
           onClick={() => table.previousPage()}
         >
           <ChevronLeftIcon />
+          Previous
         </Button>
+        <div className="flex items-center gap-1 rounded-md border px-3 py-1.5 tabular-nums">
+          <span className="text-sm font-medium">
+            {formatNumber(pageIndex + 1)}
+          </span>
+          <span className="text-sm text-muted-foreground">
+            / {formatNumber(pageCount)}
+          </span>
+        </div>
         <Button
           variant="outline"
-          size="icon-sm"
-          aria-label="Next page"
+          size="sm"
           disabled={!table.getCanNextPage()}
           onClick={() => table.nextPage()}
         >
+          Next
           <ChevronRightIcon />
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="hidden sm:inline-flex"
+          disabled={!table.getCanNextPage()}
+          onClick={() => table.setPageIndex(pageCount - 1)}
+        >
+          Last
         </Button>
       </div>
     </div>
