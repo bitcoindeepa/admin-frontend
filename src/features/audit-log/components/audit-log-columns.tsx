@@ -1,15 +1,15 @@
 import { createColumnHelper } from "@tanstack/react-table"
-import { CircleCheckIcon, CircleXIcon } from "lucide-react"
 
 import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
+import { StatusBadge } from "@/components/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { formatDateTime } from "@/lib/format"
 
-import type { AuditEntry } from "../api/audit-log"
+import type { AuditEntry } from "../types"
 import { actionLabel, describeEntry, entryError } from "./describe-entry"
 
 const column = createColumnHelper<DataTableFeatures, AuditEntry>()
@@ -56,6 +56,7 @@ export function auditLogColumns(
     column.display({
       id: "what",
       header: "What",
+      meta: { mobileRole: "subtitle" },
       cell: (info) => {
         const entry = info.row.original
         const error = entryError(entry)
@@ -80,16 +81,11 @@ export function auditLogColumns(
       header: "Result",
       cell: (info) =>
         info.getValue() ? (
-          <span className="flex items-center gap-1 text-sm">
-            <CircleCheckIcon className="size-4 text-emerald-600" />
-            OK
-          </span>
+          <StatusBadge tone="success">OK</StatusBadge>
         ) : (
-          <span className="flex items-center gap-1 text-sm text-destructive">
-            <CircleXIcon className="size-4" />
-            Refused
-          </span>
+          <StatusBadge tone="danger">Refused</StatusBadge>
         ),
+      meta: { mobileRole: "aside" },
     }),
     column.accessor("ipAddress", {
       header: "IP",
@@ -98,8 +94,9 @@ export function auditLogColumns(
       ),
     }),
     column.display({
-      id: "details",
+      id: "actions",
       header: "",
+      meta: { mobileRole: "hidden" },
       cell: (info) => (
         <Button
           variant="ghost"

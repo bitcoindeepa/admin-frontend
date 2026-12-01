@@ -4,27 +4,11 @@ import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
-import { Badge } from "@/components/ui/badge"
 import { formatLkr, formatNumber } from "@/lib/format"
 
-import type { KycStatus, Member } from "../api/members"
+import type { Member } from "../types"
 
-export const kycLabel = (status: KycStatus) =>
-  status.charAt(0) + status.slice(1).toLowerCase().replace(/_/g, " ")
-
-export const kycVariant: Record<
-  KycStatus,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  APPROVED: "default",
-  IN_PROGRESS: "secondary",
-  IN_REVIEW: "secondary",
-  NOT_STARTED: "outline",
-  ABANDONED: "outline",
-  EXPIRED: "outline",
-  KYC_EXPIRED: "outline",
-  DECLINED: "destructive",
-}
+import { KycBadge } from "./kyc-badge"
 
 const column = createColumnHelper<DataTableFeatures, Member>()
 
@@ -58,11 +42,8 @@ const columns = column.columns([
   }),
   column.accessor("kycStatus", {
     header: "KYC",
-    cell: (info) => (
-      <Badge variant={kycVariant[info.getValue()]}>
-        {kycLabel(info.getValue())}
-      </Badge>
-    ),
+    cell: (info) => <KycBadge status={info.getValue()} />,
+    meta: { mobileRole: "aside" },
   }),
   column.accessor("activePlan", {
     header: "Active plan",

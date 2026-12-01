@@ -1,10 +1,10 @@
 import { useState } from "react"
 import { CheckCircle2Icon, XCircleIcon } from "lucide-react"
-import { toast } from "sonner"
 
-import { Badge } from "@/components/ui/badge"
+import { DetailRow, DetailSection } from "@/components/detail-list"
+import { KycBadge } from "@/features/members"
+import { StatusBadge, type StatusTone } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
 import {
   Sheet,
   SheetContent,
@@ -14,41 +14,20 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet"
 import { formatDateTime } from "@/lib/format"
-import {
-  kycLabel,
-  kycVariant,
-} from "@/features/members/components/members-columns"
+import type { BankReview, BankReviewStatus } from "../types"
 
-import {
-  useApproveBank,
-  useRejectBank,
-  type BankReview,
-} from "../api/bank-reviews"
+import { ApproveBankDialog } from "./approve-dialog"
 import { MatchBadge } from "./match-badge"
+import { RejectBankDialog } from "./reject-dialog"
 import { StatementViewer } from "./statement-viewer"
 
-const DEFAULT_REJECT_REASON =
-  "Account holder name does not match the verified identity"
-
-const statusLabel: Record<BankReview["status"], string> = {
-  PENDING_REVIEW: "In review",
-  VERIFIED: "Verified",
-  REJECTED: "Rejected",
-}
-
-function Row({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex justify-between gap-4">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-medium">{children}</span>
-    </div>
-  )
+export const bankStatus: Record<
+  BankReviewStatus,
+  { label: string; tone: StatusTone }
+> = {
+  PENDING_REVIEW: { label: "In review", tone: "pending" },
+  VERIFIED: { label: "Verified", tone: "success" },
+  REJECTED: { label: "Rejected", tone: "danger" },
 }
 
 /**
@@ -56,59 +35,28 @@ function Row({
  * details, then approve (registers the account with CeyPay, after a confirm)
  * or reject with a reason.
  */
-export function ReviewSheet({
+export function BankReviewDetailsSheet({
   review,
   onClose,
 }: {
   review: BankReview | null
   onClose: () => void
 }) {
+  const [approving, setApproving] = useState(false)
   const [rejecting, setRejecting] = useState(false)
-  const [confirmingApprove, setConfirmingApprove] = useState(false)
-  const [reason, setReason] = useState(DEFAULT_REJECT_REASON)
-  const approve = useApproveBank()
-  const reject = useRejectBank()
-  const busy = approve.isPending || reject.isPending
   const kycApproved = review?.kycStatus === "APPROVED"
 
-  const close = () => {
-    setRejecting(false)
-    setConfirmingApprove(false)
-    setReason(DEFAULT_REJECT_REASON)
-    onClose()
-  }
-
-  const onApprove = async () => {
-    if (!review) return
-    try {
-      await approve.mutateAsync(review.id)
-      toast.success("Bank account verified")
-      close()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Approve failed")
-    }
-  }
-
-  const onReject = async () => {
-    if (!review || !reason.trim()) return
-    try {
-      await reject.mutateAsync({ id: review.id, reason: reason.trim() })
-      toast.success("Bank account rejected")
-      close()
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Reject failed")
-    }
-  }
-
   return (
-    <Sheet open={review !== null} onOpenChange={(open) => !open && close()}>
+    <Sheet open={review !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full data-[side=right]:sm:max-w-3xl">
         {review && (
           <>
             <SheetHeader>
               <SheetTitle className="flex items-center gap-2">
                 Bank account review
-                <Badge variant="outline">{statusLabel[review.status]}</Badge>
+                <StatusBadge tone={bankStatus[review.status].tone}>
+                  {bankStatus[review.status].label}
+                </StatusBadge>
               </SheetTitle>
               <SheetDescription>
                 Check the statement shows this account number and the
@@ -119,133 +67,86 @@ export function ReviewSheet({
             <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-4 md:grid-cols-[minmax(0,1fr)_16rem]">
               <StatementViewer id={review.id} />
 
-              <div className="flex flex-col gap-4 text-sm">
-                <div className="flex flex-col gap-2 rounded-md border bg-muted/40 p-3">
-                  <Row label="Verified name">
+              <div className="flex flex-col gap-4">
+                <DetailSection title="Identity">
+                  <DetailRow label="Verified name">
                     {review.verifiedName ?? (
                       <span className="text-destructive">Not available</span>
                     )}
-                  </Row>
-                  <Row label="Account name">{review.accountName}</Row>
-                  <Row label="Name match">
+                  </DetailRow>
+                  <DetailRow label="Account name">
+                    {review.accountName}
+                  </DetailRow>
+                  <DetailRow label="Name match">
                     <MatchBadge score={review.nameMatchScore} />
-                  </Row>
-                  <Row label="KYC">
-                    <Badge variant={kycVariant[review.kycStatus]}>
-                      {kycLabel(review.kycStatus)}
-                    </Badge>
-                  </Row>
-                </div>
-                <div className="flex flex-col gap-2 rounded-md border bg-muted/40 p-3">
-                  <Row label="Telegram name">{review.memberName || "—"}</Row>
-                  <Row label="Telegram ID">{review.userId}</Row>
-                </div>
-                <div className="flex flex-col gap-2 rounded-md border bg-muted/40 p-3">
-                  <Row label="Bank">{review.bankName}</Row>
-                  <Row label="Account">
+                  </DetailRow>
+                  <DetailRow label="KYC">
+                    <KycBadge status={review.kycStatus} />
+                  </DetailRow>
+                </DetailSection>
+                <DetailSection title="Telegram">
+                  <DetailRow label="Name">{review.memberName || "—"}</DetailRow>
+                  <DetailRow label="ID">{review.userId}</DetailRow>
+                </DetailSection>
+                <DetailSection title="Account">
+                  <DetailRow label="Bank">{review.bankName}</DetailRow>
+                  <DetailRow label="Number">
                     <span className="font-mono">{review.accountNumber}</span>
-                  </Row>
-                  <Row label="Submitted">
+                  </DetailRow>
+                  <DetailRow label="Submitted">
                     {formatDateTime(review.createdAt)}
-                  </Row>
+                  </DetailRow>
                   {review.reviewedAt && (
-                    <Row label="Reviewed">
+                    <DetailRow label="Reviewed">
                       {formatDateTime(review.reviewedAt)}
                       <span className="block text-xs font-normal text-muted-foreground">
                         {review.reviewedBy?.replace(/^admin:/, "")}
                       </span>
-                    </Row>
+                    </DetailRow>
                   )}
-                </div>
+                </DetailSection>
                 {review.rejectionReason && (
-                  <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-destructive">
+                  <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                     {review.rejectionReason}
                   </p>
                 )}
-
                 {review.status === "PENDING_REVIEW" && !kycApproved && (
-                  <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-destructive">
+                  <p className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                     This member&apos;s KYC is no longer approved, so the account
                     can&apos;t be verified.
                   </p>
-                )}
-
-                {review.status === "PENDING_REVIEW" && rejecting && (
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor="bank-reject-reason">
-                      Reason (sent to the member)
-                    </Label>
-                    <textarea
-                      id="bank-reject-reason"
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
-                      maxLength={1000}
-                      rows={4}
-                      className="w-full resize-none rounded-md border border-input bg-transparent px-2.5 py-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
-                    />
-                  </div>
                 )}
               </div>
             </div>
 
             {review.status === "PENDING_REVIEW" && (
               <SheetFooter className="flex-row justify-end border-t">
-                {confirmingApprove ? (
-                  <>
-                    <p className="mr-auto self-center text-sm">
-                      Approve payouts to {review.bankName}{" "}
-                      <span className="font-mono">{review.accountNumber}</span>?
-                    </p>
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => setConfirmingApprove(false)}
-                    >
-                      Back
-                    </Button>
-                    <Button disabled={busy} onClick={() => void onApprove()}>
-                      <CheckCircle2Icon />
-                      {approve.isPending ? "Approving…" : "Yes, approve"}
-                    </Button>
-                  </>
-                ) : rejecting ? (
-                  <>
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => setRejecting(false)}
-                    >
-                      Back
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      disabled={busy || !reason.trim()}
-                      onClick={() => void onReject()}
-                    >
-                      {reject.isPending ? "Rejecting…" : "Reject account"}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => setRejecting(true)}
-                    >
-                      <XCircleIcon className="text-destructive" />
-                      Reject
-                    </Button>
-                    <Button
-                      disabled={busy || !kycApproved}
-                      onClick={() => setConfirmingApprove(true)}
-                    >
-                      <CheckCircle2Icon />
-                      Approve
-                    </Button>
-                  </>
-                )}
+                <Button variant="outline" onClick={() => setRejecting(true)}>
+                  <XCircleIcon className="text-destructive" />
+                  Reject
+                </Button>
+                <Button
+                  disabled={!kycApproved}
+                  onClick={() => setApproving(true)}
+                >
+                  <CheckCircle2Icon />
+                  Approve
+                </Button>
               </SheetFooter>
             )}
+
+            <ApproveBankDialog
+              review={review}
+              open={approving}
+              onOpenChange={setApproving}
+              onDone={onClose}
+            />
+            <RejectBankDialog
+              review={review}
+              open={rejecting}
+              onOpenChange={setRejecting}
+              onDone={onClose}
+            />
           </>
         )}
       </SheetContent>

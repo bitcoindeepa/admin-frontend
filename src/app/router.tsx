@@ -2,21 +2,21 @@ import { createBrowserRouter, Navigate } from "react-router"
 
 import { AdminsPage } from "@/features/admins"
 import { AuditLogPage } from "@/features/audit-log"
+import { BankReviewsPage } from "@/features/bank-reviews"
+import { DashboardPage } from "@/features/dashboard"
+import { MembersPage } from "@/features/members"
+import { TransactionsPage } from "@/features/transactions"
 import {
   ConsentPage,
   LoginPage,
   redirectIfSignedIn,
   requireAdmin,
 } from "@/features/auth"
-import { BankReviewsPage } from "@/features/bank-reviews"
-import { DashboardPage } from "@/features/dashboard"
-import { MembersPage } from "@/features/members"
-import { TransactionsPage } from "@/features/transactions"
 
 import { AppLayout } from "./layouts/app-layout"
 import { LoadingScreen } from "./loading-screen"
-import { RootLayout } from "./layouts/root-layout"
 import { NotFoundPage } from "./not-found-page"
+import { RootLayout } from "./layouts/root-layout"
 
 export const router = createBrowserRouter([
   {
@@ -32,36 +32,12 @@ export const router = createBrowserRouter([
         Component: AppLayout,
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
-          {
-            path: "dashboard",
-            Component: DashboardPage,
-            handle: { title: "Dashboard" },
-          },
-          {
-            path: "transactions",
-            Component: TransactionsPage,
-            handle: { title: "Transactions" },
-          },
-          {
-            path: "members",
-            Component: MembersPage,
-            handle: { title: "Members" },
-          },
-          {
-            path: "bank-reviews",
-            Component: BankReviewsPage,
-            handle: { title: "Bank Reviews" },
-          },
-          {
-            path: "admins",
-            Component: AdminsPage,
-            handle: { title: "Admins" },
-          },
-          {
-            path: "audit-log",
-            Component: AuditLogPage,
-            handle: { title: "Audit Log" },
-          },
+          { path: "dashboard", Component: DashboardPage },
+          { path: "transactions", Component: TransactionsPage },
+          { path: "members", Component: MembersPage },
+          { path: "bank-reviews", Component: BankReviewsPage },
+          { path: "admins", Component: AdminsPage },
+          { path: "audit-log", Component: AuditLogPage },
           { path: "*", Component: NotFoundPage },
         ],
       },

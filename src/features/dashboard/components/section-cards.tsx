@@ -1,111 +1,127 @@
-import { useQuery } from "@tanstack/react-query"
-import { cn } from "cn"
-
 import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
+  BitcoinIcon,
+  BanknoteIcon,
+  UsersIcon,
+  type LucideIcon,
+} from "lucide-react"
+
+import { StatTile } from "./stat-tile"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useAnalyticsSummary } from "../hooks/use-analytics"
 import { formatBtc, formatLkr, formatNumber } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
-import { summaryQueryOptions } from "../api/analytics"
-
-function StatCard({
-  label,
-  value,
-  primary,
-  secondary,
-  warning = false,
+function SectionCard({
+  icon: Icon,
+  title,
+  children,
 }: {
-  label: string
-  value: string
-  primary: string
-  secondary: string
-  /** Highlight a number that needs someone to look at it */
-  warning?: boolean
+  icon: LucideIcon
+  title: string
+  children: React.ReactNode
 }) {
   return (
-    <Card
-      className={cn(
-        "@container/card",
-        warning && "ring-1 ring-amber-500/40 dark:ring-amber-400/40"
-      )}
-    >
+    <Card>
       <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-          {value}
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Icon className="size-4 text-muted-foreground" />
+          {title}
         </CardTitle>
       </CardHeader>
-      <CardFooter className="flex-col items-start gap-1.5 text-sm">
-        <div className="line-clamp-1 font-medium">{primary}</div>
-        <div className="text-muted-foreground">{secondary}</div>
-      </CardFooter>
+      <CardContent className="grid grid-cols-2 gap-2">{children}</CardContent>
     </Card>
   )
 }
 
-const grid =
-  "grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @5xl/main:grid-cols-3 @7xl/main:grid-cols-5 dark:*:data-[slot=card]:bg-card"
-
 export function SectionCards() {
-  const { data, isPending, isError, error } = useQuery(summaryQueryOptions())
-
-  if (isPending) {
-    return (
-      <div className={grid}>
-        {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-36 rounded-xl" />
-        ))}
-      </div>
-    )
-  }
+  const { data, isPending, isError, error } = useAnalyticsSummary()
 
   if (isError) {
     return (
-      <p className="px-4 text-sm text-destructive lg:px-6">
+      <p className="text-sm text-destructive">
         Couldn&apos;t load the summary: {error.message}
       </p>
     )
   }
 
-  const { users, subscriptions, payments, unsettled } = data
+  const loading = isPending
+  const { users, subscriptions, payments, unsettled } = data ?? {}
+  const hasUnsettled = (unsettled?.count ?? 0) > 0
+
   return (
-    <div className={grid}>
-      <StatCard
-        label="Members"
-        value={formatNumber(users.total)}
-        primary={`+${formatNumber(users.newLast30Days)} in the last 30 days`}
-        secondary={`${formatNumber(users.kycApproved)} KYC approved`}
-      />
-      <StatCard
-        label="Active subscriptions"
-        value={formatNumber(subscriptions.active)}
-        primary={`${formatNumber(subscriptions.total)} subscriptions all time`}
-        secondary="Recurring PayHere plans"
-      />
-      <StatCard
-        label="Collected"
-        value={formatLkr(payments.grossLkr)}
-        primary={`${formatLkr(payments.grossLkrLast30Days)} in the last 30 days`}
-        secondary={`${formatNumber(payments.successful)} settled payments`}
-      />
-      <StatCard
-        label="Bitcoin purchased"
-        value={formatBtc(payments.satoshis)}
-        primary={`${formatNumber(payments.satoshis)} sats`}
-        secondary={`Platform fees: ${formatLkr(payments.bitcoindeepaFeesLkr)}`}
-      />
-      <StatCard
-        label="Unsettled"
-        value={formatLkr(unsettled.grossLkr)}
-        primary={`${formatNumber(unsettled.count)} paid, sats not sent`}
-        secondary={`${formatNumber(unsettled.satoshis)} sats owed · not in the totals`}
-        warning={unsettled.count > 0}
-      />
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <SectionCard icon={UsersIcon} title="Members">
+        <StatTile
+          label="Total"
+          value={users && formatNumber(users.total)}
+          isLoading={loading}
+        />
+        <StatTile
+          label="New (30 days)"
+          value={users && `+${formatNumber(users.newLast30Days)}`}
+          isLoading={loading}
+        />
+        <StatTile
+          label="KYC approved"
+          value={users && formatNumber(users.kycApproved)}
+          isLoading={loading}
+        />
+        <StatTile
+          label="Active subscriptions"
+          value={subscriptions && formatNumber(subscriptions.active)}
+          hint={
+            subscriptions && `${formatNumber(subscriptions.total)} all time`
+          }
+          isLoading={loading}
+        />
+      </SectionCard>
+
+      <SectionCard icon={BanknoteIcon} title="Collected">
+        <StatTile
+          label="Settled"
+          value={payments && formatLkr(payments.grossLkr)}
+          isLoading={loading}
+        />
+        <StatTile
+          label="Last 30 days"
+          value={payments && formatLkr(payments.grossLkrLast30Days)}
+          isLoading={loading}
+        />
+        <StatTile
+          label="Settled payments"
+          value={payments && formatNumber(payments.successful)}
+          isLoading={loading}
+        />
+        <StatTile
+          label="Platform fees"
+          value={payments && formatLkr(payments.bitcoindeepaFeesLkr)}
+          isLoading={loading}
+        />
+      </SectionCard>
+
+      <SectionCard icon={BitcoinIcon} title="Bitcoin">
+        <StatTile
+          label="Purchased"
+          value={payments && formatBtc(payments.satoshis)}
+          hint={payments && `${formatNumber(payments.satoshis)} sats`}
+          isLoading={loading}
+          className="col-span-2"
+        />
+        <StatTile
+          label="Unsettled"
+          value={unsettled && formatLkr(unsettled.grossLkr)}
+          hint={
+            unsettled &&
+            `${formatNumber(unsettled.count)} paid, sats not sent · not in the totals`
+          }
+          isLoading={loading}
+          className={cn(
+            "col-span-2",
+            hasUnsettled &&
+              "border-amber-500/40 bg-amber-500/5 dark:border-amber-400/40"
+          )}
+        />
+      </SectionCard>
     </div>
   )
 }

@@ -46,3 +46,14 @@ async function readJson<T>(res: Response): Promise<T> {
   }
   return (await res.json()) as T
 }
+
+/** Query string from a filters object, skipping empty values. */
+export function toSearchParams(filters: object) {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value))
+    }
+  }
+  return params.toString()
+}

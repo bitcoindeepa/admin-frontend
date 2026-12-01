@@ -8,7 +8,7 @@ import {
 
 import { PAGE_SIZES } from "@/components/data-table"
 
-import { BANK_REVIEW_STATUSES } from "../api/bank-reviews"
+import { BANK_REVIEW_STATUSES } from "../types"
 
 const filterParsers = {
   status:

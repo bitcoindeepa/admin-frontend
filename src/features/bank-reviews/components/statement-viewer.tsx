@@ -1,9 +1,8 @@
-import { useQuery } from "@tanstack/react-query"
 import { ExternalLinkIcon } from "lucide-react"
 
 import { Skeleton } from "@/components/ui/skeleton"
 
-import { statementQueryOptions } from "../api/bank-reviews"
+import { useBankStatement } from "../hooks/use-bank-reviews"
 
 /** Statements are stored as <uuid>.pdf / .jpg / .png, so the link says the type. */
 const isImage = (url: string) => /\.(png|jpe?g)$/i.test(new URL(url).pathname)
@@ -13,9 +12,7 @@ const isImage = (url: string) => /\.(png|jpe?g)$/i.test(new URL(url).pathname)
  * name and account number. The link is a 5-minute presigned R2 URL.
  */
 export function StatementViewer({ id }: { id: string }) {
-  const { data, isPending, isError, error } = useQuery(
-    statementQueryOptions(id)
-  )
+  const { data, isPending, isError, error } = useBankStatement(id)
 
   if (isPending) return <Skeleton className="h-full min-h-80 w-full" />
   if (isError) {
