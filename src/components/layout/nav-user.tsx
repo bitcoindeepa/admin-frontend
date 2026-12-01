@@ -16,7 +16,8 @@ import {
 } from "@/components/ui/sidebar"
 import { EllipsisVerticalIcon, LogOutIcon } from "lucide-react"
 
-import { useSession, useSignOut } from "@/features/auth"
+import { useSession } from "@/hooks/use-session"
+import { useSignOut } from "@/hooks/use-sign-out"
 
 function initials(name: string) {
   return name

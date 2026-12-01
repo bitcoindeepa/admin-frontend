@@ -1,22 +1,19 @@
 import { createBrowserRouter, Navigate } from "react-router"
 
-import { AdminsPage } from "@/features/admins"
-import { AuditLogPage } from "@/features/audit-log"
-import {
-  ConsentPage,
-  LoginPage,
-  redirectIfSignedIn,
-  requireAdmin,
-} from "@/features/auth"
-import { BankReviewsPage } from "@/features/bank-reviews"
-import { DashboardPage } from "@/features/dashboard"
-import { MembersPage } from "@/features/members"
-import { TransactionsPage } from "@/features/transactions"
+import { AdminsPage } from "@/app/admins/page"
+import { AuditLogPage } from "@/app/audit-log/page"
+import { BankReviewsPage } from "@/app/bank-reviews/page"
+import { DashboardPage } from "@/app/dashboard/page"
+import { LoginPage } from "@/app/login/page"
+import { MembersPage } from "@/app/members/page"
+import { ConsentPage } from "@/app/oauth/consent/page"
+import { TransactionsPage } from "@/app/transactions/page"
+import { redirectIfSignedIn, requireAdmin } from "@/lib/route-guards"
 
-import { AppLayout } from "./layouts/app-layout"
+import { AppLayout } from "./dashboard-layout"
 import { LoadingScreen } from "./loading-screen"
-import { RootLayout } from "./layouts/root-layout"
 import { NotFoundPage } from "./not-found-page"
+import { RootLayout } from "./root-layout"
 
 export const router = createBrowserRouter([
   {

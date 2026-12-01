@@ -30,18 +30,26 @@ Add the version's section to `CHANGELOG.md`, bump `version` in `package.json`, a
 
 ## Structure
 
+Same layout as CeyPay-Admin-FE:
+
 ```
 src/
-  app/          # providers, router, layouts, app-level pages
-  features/     # one folder per feature: api/, components/, hooks/, pages/, index.ts
-    auth/
-    dashboard/
-  components/   # shared: ui/ (shadcn), layout/ (sidebar, header), data-table/ (TanStack Table)
-  hooks/ lib/   # shared hooks and helpers
+  app/                  # router, providers, layouts; one folder per URL with page.tsx
+    members/page.tsx    # -> /members
+    oauth/consent/page.tsx
+  components/
+    ui/                 # shadcn (Base UI)
+    data-table/         # shared TanStack Table pieces
+    layout/             # sidebar, header
+    <section>/          # columns.tsx, filters.tsx, *-sheet.tsx, *-dialog.tsx
+  hooks/                # use-<section>.ts (queries + mutations), use-<section>-filters.ts (nuqs)
+  lib/
+    api-utils.ts        # apiFetch / apiPost (session cookie, ApiError)
+    api/<section>.ts    # one function per backend endpoint
+    auth-client.ts, route-guards.ts, query-client.ts, format.ts
+  types/<section>.ts    # API types and enums
 ```
-
-Features import each other only through their `index.ts`.
 
 ## Tables
 
-All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `features/members`).
+All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `app/members/page.tsx`).
