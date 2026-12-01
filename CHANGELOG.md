@@ -6,6 +6,10 @@ To release: add the version's section below, bump `version` in `package.json`, a
 
 ## [Unreleased]
 
+### New
+
+- **Settlement Reviews page** (`/settlement-reviews`): everything the backend's 3-hourly "Waiting for review" reminder lists - payments whose settlement stopped (with the failure and what to check), held one-time buys, replaced plans PayHere may still bill and sales in review - with **Retry**, **Release**, **Refunded in PayHere**, **Cancel at PayHere** and **Already cancelled** buttons, each confirmed in a sheet that says what to check first. The sidebar shows how many items wait. Needs the backend's `/admin/settlement-reviews`
+
 ## [1.0.0] - 2026-11-28
 
 First tagged release.

@@ -1,4 +1,5 @@
 import {
+  HourglassIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
@@ -35,6 +36,12 @@ export const DASHBOARD_SECTIONS: DashboardSection[] = [
     title: "Bank Reviews",
     path: "/bank-reviews",
     icon: LandmarkIcon,
+    group: "main",
+  },
+  {
+    title: "Settlement Reviews",
+    path: "/settlement-reviews",
+    icon: HourglassIcon,
     group: "main",
   },
   { title: "Admins", path: "/admins", icon: ShieldUserIcon, group: "admin" },

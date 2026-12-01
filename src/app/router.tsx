@@ -5,6 +5,7 @@ import { AuditLogPage } from "@/features/audit-log"
 import { BankReviewsPage } from "@/features/bank-reviews"
 import { DashboardPage } from "@/features/dashboard"
 import { MembersPage } from "@/features/members"
+import { SettlementReviewsPage } from "@/features/settlement-reviews"
 import { TransactionsPage } from "@/features/transactions"
 import {
   ConsentPage,
@@ -36,6 +37,7 @@ export const router = createBrowserRouter([
           { path: "transactions", Component: TransactionsPage },
           { path: "members", Component: MembersPage },
           { path: "bank-reviews", Component: BankReviewsPage },
+          { path: "settlement-reviews", Component: SettlementReviewsPage },
           { path: "admins", Component: AdminsPage },
           { path: "audit-log", Component: AuditLogPage },
           { path: "*", Component: NotFoundPage },

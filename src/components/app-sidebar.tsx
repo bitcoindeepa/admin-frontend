@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import { Link, useLocation } from "react-router"
 
 import { ModeToggle } from "@/components/mode-toggle"
@@ -9,11 +10,13 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { pendingSettlementReviewsQueryOptions } from "@/features/settlement-reviews"
 import { DASHBOARD_SECTIONS, type DashboardSection } from "@/lib/route-access"
 
 const mainItems = DASHBOARD_SECTIONS.filter((s) => s.group === "main")
@@ -22,6 +25,11 @@ const adminItems = DASHBOARD_SECTIONS.filter((s) => s.group === "admin")
 export function AppSidebar() {
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
+  const { data: settlement } = useQuery(pendingSettlementReviewsQueryOptions())
+  // A count waiting for a human, shown at the right of its item
+  const badges: Record<string, number | undefined> = {
+    "/settlement-reviews": settlement?.pending,
+  }
 
   const renderItems = (items: DashboardSection[]) =>
     items.map(({ path, title, icon: Icon }) => (
@@ -36,6 +44,11 @@ export function AppSidebar() {
           <Icon />
           <span>{title}</span>
         </SidebarMenuButton>
+        {!!badges[path] && (
+          <SidebarMenuBadge className="bg-destructive text-white">
+            {badges[path]}
+          </SidebarMenuBadge>
+        )}
       </SidebarMenuItem>
     ))
 
