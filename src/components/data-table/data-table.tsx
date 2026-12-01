@@ -113,7 +113,25 @@ export function DataTable<TData extends RowData>({
               rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className="transition-colors hover:bg-muted/50"
+                  className={cn(
+                    "transition-colors hover:bg-muted/50",
+                    onRowClick &&
+                      "focus-visible:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2"
+                  )}
+                  tabIndex={onRowClick ? 0 : undefined}
+                  aria-haspopup={onRowClick ? "dialog" : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (e) => {
+                          // Only the row itself: keep Enter/Space on buttons inside it
+                          if (e.target !== e.currentTarget) return
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault()
+                            onRowClick(row.original)
+                          }
+                        }
+                      : undefined
+                  }
                 >
                   {row.getAllCells().map((cell) => {
                     const clickable =
@@ -142,7 +160,13 @@ export function DataTable<TData extends RowData>({
 
       <MobileCardList>
         {rows.length === 0 ? (
-          <MobileCardEmpty>{emptyMessage}</MobileCardEmpty>
+          <MobileCardEmpty className="flex flex-col items-center gap-2">
+            <InboxIcon className="size-10 text-muted-foreground/50" />
+            {emptyMessage}
+            {emptyHint && (
+              <p className="text-muted-foreground/70">{emptyHint}</p>
+            )}
+          </MobileCardEmpty>
         ) : (
           rows.map((row) => {
             const cells = row

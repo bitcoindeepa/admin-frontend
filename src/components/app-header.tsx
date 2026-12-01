@@ -38,9 +38,9 @@ export function AppHeader() {
         className="h-6 data-vertical:self-auto"
       />
       <div className="flex flex-1 items-center justify-between">
-        <h1 className="truncate text-base font-semibold md:text-lg">
+        <p className="truncate text-base font-semibold md:text-lg">
           Welcome, {user?.name.split(" ")[0] || user?.email || "Admin"}
-        </h1>
+        </p>
         {user && (
           <DropdownMenu>
             <DropdownMenuTrigger

@@ -22,7 +22,11 @@ export function TransactionsTable({
       table={table}
       emptyMessage="No transactions yet"
       emptyHint={null}
-      onRowClick={(tx) => void navigate(`/transactions?tx=${tx.id}`)}
+      onRowClick={(tx) => {
+        // q narrows the list to this payment, so the sheet finds it on any later visit
+        const id = encodeURIComponent(tx.id)
+        void navigate(`/transactions?q=${id}&tx=${id}`)
+      }}
     />
   )
 }

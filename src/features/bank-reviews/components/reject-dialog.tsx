@@ -33,6 +33,8 @@ export function RejectBankDialog({
   const reject = useRejectBank()
 
   const close = (next: boolean) => {
+    // Esc / outside click mid-request would drop the reason and hide a failure
+    if (!next && reject.isPending) return
     if (!next) setReason(DEFAULT_REJECT_REASON)
     onOpenChange(next)
   }
@@ -42,7 +44,8 @@ export function RejectBankDialog({
     try {
       await reject.mutateAsync({ id: review.id, reason: reason.trim() })
       toast.success("Bank account rejected")
-      close(false)
+      setReason(DEFAULT_REJECT_REASON)
+      onOpenChange(false)
       onDone()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Reject failed")

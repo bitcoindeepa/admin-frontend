@@ -1,7 +1,6 @@
 import { redirect, type LoaderFunctionArgs } from "react-router"
 
-import { sessionQueryOptions } from "../hooks/use-session"
-import { isAdmin } from "./session"
+import { isAdmin, sessionQueryOptions } from "./session"
 import { hasOAuthRequest } from "./auth-client"
 import { queryClient } from "@/lib/query-client"
 

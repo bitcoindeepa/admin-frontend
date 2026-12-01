@@ -49,7 +49,7 @@ Features import each other only through their `index.ts`.
 
 ## Tables
 
-All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `app/members/page.tsx`). Below `md` the same table renders as cards: set `meta.mobileRole` (`title`, `subtitle`, `aside`, `hidden`) on a column to place it. Pass `onRowClick` to open a details sheet, with the open row id in the URL too.
+All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `features/members/pages/members-page.tsx`). Below `md` the same table renders as cards: set `meta.mobileRole` (`title`, `subtitle`, `aside`, `hidden`) on a column to place it. Pass `onRowClick` to open a details sheet, with the open row id in the URL too.
 
 ## Page layout
 

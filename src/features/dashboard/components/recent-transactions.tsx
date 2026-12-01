@@ -11,8 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { TransactionsTable } from "@/features/transactions"
-import { useTransactions } from "@/features/transactions"
+import { TransactionsTable, useTransactions } from "@/features/transactions"
 
 export function RecentTransactions() {
   const { data, isPending, isError, error } = useTransactions({
