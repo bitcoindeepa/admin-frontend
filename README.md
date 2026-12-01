@@ -30,7 +30,7 @@ Add the version's section to `CHANGELOG.md`, bump `version` in `package.json`, a
 
 ## Structure
 
-Same layout as CeyPay-Admin-FE:
+Code is grouped by type:
 
 ```
 src/
@@ -52,4 +52,8 @@ src/
 
 ## Tables
 
-All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `app/members/page.tsx`).
+All tables use TanStack Table (v9) through `components/data-table`: `useDataTable` (server-side pagination), `DataTable`, `DataTablePagination` and `DataTableSearch`. Define columns per feature with `createColumnHelper<DataTableFeatures, Row>()` and keep filters/page in the URL with nuqs (see `app/members/page.tsx`). Below `md` the same table renders as cards: set `meta.mobileRole` (`title`, `subtitle`, `aside`, `hidden`) on a column to place it. Pass `onRowClick` to open a details sheet, with the open row id in the URL too.
+
+## Page layout
+
+Every page has the same shape: `PageHeader` (icon, title, description, Refresh), filters, the table, a details `Sheet` on row click, and `Dialog` / `AlertDialog` for actions.

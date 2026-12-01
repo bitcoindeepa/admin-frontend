@@ -1,4 +1,5 @@
 import { useMemo } from "react"
+import { LandmarkIcon } from "lucide-react"
 
 import {
   DataTable,
@@ -8,13 +9,13 @@ import {
   useDataTable,
   type PageSize,
 } from "@/components/data-table"
+import { BankReviewDetailsSheet } from "@/components/bank-reviews/details-sheet"
+import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import { bankReviewColumns } from "@/components/bank-reviews/columns"
-import { ReviewSheet } from "@/components/bank-reviews/review-sheet"
 import { useBankReviewFilters } from "@/hooks/use-bank-review-filters"
 import {
   useBankReviews,
@@ -37,9 +38,16 @@ const emptyMessages: Record<BankReviewStatus, string> = {
 export function BankReviewsPage() {
   const [filters, setFilters] = useBankReviewFilters()
   const { review: reviewId, ...listFilters } = filters
-  const { data, isPending, isError, error, isPlaceholderData } =
-    useBankReviews(listFilters)
-  const { data: pending } = usePendingBankReviewCount()
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    isPlaceholderData,
+    refetch,
+    isRefetching,
+  } = useBankReviews(listFilters)
+  const { data: pending, refetch: refetchPending } = usePendingBankReviewCount()
 
   const columns = useMemo(
     () => bankReviewColumns((r) => void setFilters({ review: r.id })),
@@ -70,7 +78,21 @@ export function BankReviewsPage() {
   const selected = data?.items.find((r) => r.id === reviewId) ?? null
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="space-y-6">
+      <PageHeader
+        icon={LandmarkIcon}
+        title="Bank Reviews"
+        description={
+          pending?.pending
+            ? `${pending.pending} bank account${pending.pending === 1 ? "" : "s"} waiting for review`
+            : "Check members' bank statements before payouts"
+        }
+        onRefresh={() => {
+          void refetch()
+          void refetchPending()
+        }}
+        refreshing={isRefetching}
+      />
       <div className="flex flex-wrap items-end justify-between gap-2">
         <Tabs
           value={filters.status}
@@ -101,32 +123,31 @@ export function BankReviewsPage() {
         />
       </div>
 
-      <Card>
-        <CardContent className="flex flex-col gap-4">
-          {isPending ? (
-            <Skeleton className="h-96 w-full" />
-          ) : isError ? (
-            <p className="text-sm text-destructive">
-              Couldn&apos;t load bank accounts: {error.message}
-            </p>
-          ) : (
-            <>
-              <DataTable
-                table={table}
-                dimmed={isPlaceholderData}
-                emptyMessage={
-                  filters.q
-                    ? "No bank accounts match this search"
-                    : emptyMessages[filters.status]
-                }
-              />
-              <DataTablePagination table={table} />
-            </>
-          )}
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-4">
+        {isPending ? (
+          <Skeleton className="h-96 w-full" />
+        ) : isError ? (
+          <p className="text-sm text-destructive">
+            Couldn&apos;t load bank accounts: {error.message}
+          </p>
+        ) : (
+          <>
+            <DataTable
+              table={table}
+              dimmed={isPlaceholderData}
+              onRowClick={(r) => void setFilters({ review: r.id })}
+              emptyMessage={
+                filters.q
+                  ? "No bank accounts match this search"
+                  : emptyMessages[filters.status]
+              }
+            />
+            <DataTablePagination table={table} />
+          </>
+        )}
+      </div>
 
-      <ReviewSheet
+      <BankReviewDetailsSheet
         review={selected}
         onClose={() => void setFilters({ review: null })}
       />

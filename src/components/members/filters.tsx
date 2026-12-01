@@ -16,7 +16,7 @@ import {
   type SubscriptionFilter,
 } from "@/types/member"
 import { useMemberFilters } from "@/hooks/use-member-filters"
-import { kycLabel } from "./columns"
+import { kycLabel } from "./kyc-badge"
 
 const ALL = "all"
 const kycItems: Record<string, string> = {

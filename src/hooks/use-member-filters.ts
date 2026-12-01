@@ -16,6 +16,8 @@ const filterParsers = {
   kyc: parseAsStringLiteral(KYC_STATUSES),
   subscription: parseAsStringLiteral(SUBSCRIPTION_FILTERS),
   q: parseAsString,
+  /** Member open in the details sheet */
+  member: parseAsString,
 }
 
 /**

@@ -10,19 +10,19 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 import { useCreateAdmin } from "@/hooks/use-admins"
 import { MIN_ADMIN_PASSWORD_LENGTH } from "@/types/admin"
 
 /** Add another admin: they sign in with this email and password. */
-export function AddAdminSheet({
+export function AddAdminDialog({
   open,
   onOpenChange,
 }: {
@@ -55,20 +55,20 @@ export function AddAdminSheet({
   }
 
   return (
-    <Sheet
+    <Dialog
       open={open}
       onOpenChange={(next) => (next ? onOpenChange(true) : close())}
     >
-      <SheetContent className="w-full sm:max-w-md">
-        <form onSubmit={onSubmit} className="flex h-full flex-col">
-          <SheetHeader>
-            <SheetTitle>Add admin</SheetTitle>
-            <SheetDescription>
+      <DialogContent className="sm:max-w-md">
+        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+          <DialogHeader>
+            <DialogTitle>Add admin</DialogTitle>
+            <DialogDescription>
               They get full access to this dashboard. Share the password with
               them securely.
-            </SheetDescription>
-          </SheetHeader>
-          <FieldGroup className="flex-1 px-4">
+            </DialogDescription>
+          </DialogHeader>
+          <FieldGroup>
             <Field>
               <FieldLabel htmlFor="admin-name">Name</FieldLabel>
               <Input id="admin-name" name="name" maxLength={100} required />
@@ -100,7 +100,7 @@ export function AddAdminSheet({
             </Field>
             {create.error && <FieldError>{create.error.message}</FieldError>}
           </FieldGroup>
-          <SheetFooter className="flex-row justify-end border-t">
+          <DialogFooter>
             <Button
               type="button"
               variant="outline"
@@ -112,9 +112,9 @@ export function AddAdminSheet({
             <Button type="submit" disabled={create.isPending}>
               {create.isPending ? "Adding…" : "Add admin"}
             </Button>
-          </SheetFooter>
+          </DialogFooter>
         </form>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }

@@ -29,36 +29,12 @@ export const router = createBrowserRouter([
         Component: AppLayout,
         children: [
           { index: true, element: <Navigate to="/dashboard" replace /> },
-          {
-            path: "dashboard",
-            Component: DashboardPage,
-            handle: { title: "Dashboard" },
-          },
-          {
-            path: "transactions",
-            Component: TransactionsPage,
-            handle: { title: "Transactions" },
-          },
-          {
-            path: "members",
-            Component: MembersPage,
-            handle: { title: "Members" },
-          },
-          {
-            path: "bank-reviews",
-            Component: BankReviewsPage,
-            handle: { title: "Bank Reviews" },
-          },
-          {
-            path: "admins",
-            Component: AdminsPage,
-            handle: { title: "Admins" },
-          },
-          {
-            path: "audit-log",
-            Component: AuditLogPage,
-            handle: { title: "Audit Log" },
-          },
+          { path: "dashboard", Component: DashboardPage },
+          { path: "transactions", Component: TransactionsPage },
+          { path: "members", Component: MembersPage },
+          { path: "bank-reviews", Component: BankReviewsPage },
+          { path: "admins", Component: AdminsPage },
+          { path: "audit-log", Component: AuditLogPage },
           { path: "*", Component: NotFoundPage },
         ],
       },

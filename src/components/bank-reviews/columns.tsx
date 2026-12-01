@@ -35,6 +35,7 @@ export function bankReviewColumns(
     column.accessor("nameMatchScore", {
       header: "Match",
       cell: (info) => <MatchBadge score={info.getValue()} />,
+      meta: { mobileRole: "aside" },
     }),
     column.accessor("accountNumber", {
       header: "Account",
@@ -70,6 +71,7 @@ export function bankReviewColumns(
     column.display({
       id: "actions",
       header: () => <span className="sr-only">Actions</span>,
+      meta: { className: "text-right", mobileRole: "hidden" },
       cell: (info) => (
         <Button
           size="sm"
@@ -80,7 +82,6 @@ export function bankReviewColumns(
           {info.row.original.status === "PENDING_REVIEW" ? "Review" : "View"}
         </Button>
       ),
-      meta: { className: "text-right" },
     }),
   ])
 }

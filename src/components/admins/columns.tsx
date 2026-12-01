@@ -4,7 +4,7 @@ import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/status-badge"
 import { formatDateTime } from "@/lib/format"
 
 import type { AdminUser } from "@/types/admin"
@@ -18,10 +18,11 @@ const columns = column.columns([
     header: "Status",
     cell: (info) =>
       info.getValue() ? (
-        <Badge variant="destructive">Banned</Badge>
+        <StatusBadge tone="danger">Banned</StatusBadge>
       ) : (
-        <Badge variant="secondary">Active</Badge>
+        <StatusBadge tone="success">Active</StatusBadge>
       ),
+    meta: { mobileRole: "aside" },
   }),
   column.accessor("createdAt", {
     header: "Added",

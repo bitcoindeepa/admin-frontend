@@ -7,18 +7,9 @@ import type {
 import { Badge } from "@/components/ui/badge"
 import { formatDateTime, formatLkr, formatNumber } from "@/lib/format"
 
-import type { Transaction, TransactionStatus } from "@/types/transaction"
+import type { Transaction } from "@/types/transaction"
 
-const statusVariant: Record<
-  TransactionStatus,
-  "default" | "secondary" | "destructive" | "outline"
-> = {
-  SUCCESS: "default",
-  PENDING: "secondary",
-  CANCELLED: "outline",
-  FAILED: "destructive",
-  CHARGEBACK: "destructive",
-}
+import { TransactionStatusBadge } from "./status-badge"
 
 const column = createColumnHelper<DataTableFeatures, Transaction>()
 
@@ -73,11 +64,8 @@ const sats = column.accessor("satoshis", {
 })
 const status = column.accessor("status", {
   header: "Status",
-  cell: (info) => (
-    <Badge variant={statusVariant[info.getValue()]}>
-      {info.getValue().toLowerCase()}
-    </Badge>
-  ),
+  cell: (info) => <TransactionStatusBadge status={info.getValue()} />,
+  meta: { mobileRole: "aside" },
 })
 const settled = column.accessor("settled", {
   header: "Settled",
