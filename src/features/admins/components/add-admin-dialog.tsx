@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -19,31 +20,38 @@ import {
 } from "@/components/ui/dialog"
 
 import { useCreateAdmin } from "../hooks/use-admins"
-import { MIN_ADMIN_PASSWORD_LENGTH } from "../types"
+import { MIN_ADMIN_PASSWORD_LENGTH, type AdminRole } from "../types"
+import { RoleSelect } from "./role-select"
 
-/** Add another admin: they sign in with this email and password. */
+/** Add another admin with a role: they sign in with this email and password. */
 export function AddAdminDialog({
   open,
   onOpenChange,
+  roles,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  roles: AdminRole[]
 }) {
   const create = useCreateAdmin()
+  const [roleId, setRoleId] = useState<string | null>(null)
 
   const close = () => {
     create.reset()
+    setRoleId(null)
     onOpenChange(false)
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!roleId) return
     const form = new FormData(event.currentTarget)
     create.mutate(
       {
         name: String(form.get("name")),
         email: String(form.get("email")),
         password: String(form.get("password")),
+        roleId,
       },
       {
         onSuccess: (admin) => {
@@ -64,8 +72,8 @@ export function AddAdminDialog({
           <DialogHeader>
             <DialogTitle>Add admin</DialogTitle>
             <DialogDescription>
-              They get full access to this dashboard. Share the password with
-              them securely.
+              They can do what their role allows. Share the password with them
+              securely.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
@@ -98,6 +106,15 @@ export function AddAdminDialog({
                 At least {MIN_ADMIN_PASSWORD_LENGTH} characters
               </FieldDescription>
             </Field>
+            <Field>
+              <FieldLabel htmlFor="admin-role">Role</FieldLabel>
+              <RoleSelect
+                id="admin-role"
+                roles={roles}
+                value={roleId}
+                onChange={setRoleId}
+              />
+            </Field>
             {create.error && <FieldError>{create.error.message}</FieldError>}
           </FieldGroup>
           <DialogFooter>
@@ -109,7 +126,7 @@ export function AddAdminDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={create.isPending}>
+            <Button type="submit" disabled={create.isPending || !roleId}>
               {create.isPending ? "Adding…" : "Add admin"}
             </Button>
           </DialogFooter>

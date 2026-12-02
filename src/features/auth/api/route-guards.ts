@@ -2,14 +2,17 @@ import { redirect, type LoaderFunctionArgs } from "react-router"
 
 import { isAdmin, sessionQueryOptions } from "./session"
 import { hasOAuthRequest } from "./auth-client"
+import { meQueryOptions } from "./me"
+import { hasPermission, type AdminFeature } from "../types"
 import { queryClient } from "@/lib/query-client"
+import { defaultPath } from "@/lib/route-access"
 
 /**
  * Only allow same-app paths as post-login redirects. Resolving against our own
  * origin catches every way of naming another host ("//x", "/\x", "https:x").
  */
 export function safeRedirect(to: string | null | undefined) {
-  if (!to) return "/dashboard"
+  if (!to) return "/"
   try {
     const url = new URL(to, window.location.origin)
     if (url.origin === window.location.origin) {
@@ -18,7 +21,7 @@ export function safeRedirect(to: string | null | undefined) {
   } catch {
     // not a URL at all
   }
-  return "/dashboard"
+  return "/"
 }
 
 /**
@@ -42,6 +45,42 @@ export async function requireAdmin({ request }: LoaderFunctionArgs) {
     throw redirect(`/login?redirect=${encodeURIComponent(pathname + search)}`)
   }
   return null
+}
+
+/** The admin's role and permissions, or null if they can't be loaded. */
+async function loadMe() {
+  try {
+    return await queryClient.query(meQueryOptions)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Loader for a page behind a feature: without read on it, go to the first
+ * page this admin may see (or /no-access). The API refuses it anyway; this
+ * just avoids a page of errors.
+ */
+export const requireFeature =
+  (feature: AdminFeature) =>
+  async ({ request }: LoaderFunctionArgs) => {
+    const me = await loadMe()
+    if (!me) {
+      const { pathname, search } = new URL(request.url)
+      throw redirect(`/login?redirect=${encodeURIComponent(pathname + search)}`)
+    }
+    if (!hasPermission(me, feature)) {
+      throw redirect(defaultPath((f, level) => hasPermission(me, f, level)))
+    }
+    return null
+  }
+
+/** Loader for "/": the first page this admin may see. */
+export async function redirectToDefault() {
+  const me = await loadMe()
+  return redirect(
+    me ? defaultPath((f, level) => hasPermission(me, f, level)) : "/login"
+  )
 }
 
 /**

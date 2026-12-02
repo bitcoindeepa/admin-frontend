@@ -16,16 +16,21 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { usePermissions } from "@/features/auth"
 import { pendingSettlementReviewsQueryOptions } from "@/features/settlement-reviews"
-import { DASHBOARD_SECTIONS, type DashboardSection } from "@/lib/route-access"
-
-const mainItems = DASHBOARD_SECTIONS.filter((s) => s.group === "main")
-const adminItems = DASHBOARD_SECTIONS.filter((s) => s.group === "admin")
+import { visibleSections, type DashboardSection } from "@/lib/route-access"
 
 export function AppSidebar() {
   const { pathname } = useLocation()
   const { setOpenMobile } = useSidebar()
-  const { data: settlement } = useQuery(pendingSettlementReviewsQueryOptions())
+  const { can } = usePermissions()
+  const sections = visibleSections(can)
+  const mainItems = sections.filter((s) => s.group === "main")
+  const adminItems = sections.filter((s) => s.group === "admin")
+  const { data: settlement } = useQuery({
+    ...pendingSettlementReviewsQueryOptions(),
+    enabled: can("settlement_review"),
+  })
   // A count waiting for a human, shown at the right of its item
   const badges: Record<string, number | undefined> = {
     "/settlement-reviews": settlement?.pending,
@@ -56,7 +61,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="border-b border-sidebar-border">
         <div className="flex items-center justify-between px-2 py-1">
-          <Link to="/dashboard" className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-2">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary">
               <img
                 src="/BDLogo_White.svg"
@@ -85,16 +90,18 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel className="max-md:text-sm">
-            Administration
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="max-md:gap-1.5">
-              {renderItems(adminItems)}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {adminItems.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel className="max-md:text-sm">
+              Administration
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="max-md:gap-1.5">
+                {renderItems(adminItems)}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

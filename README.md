@@ -12,6 +12,14 @@ bun run dev
 
 Sign-in uses the backend's Better Auth (`/api/admin-auth`). Only admins can sign in; create the first one on the backend with `bun run admin:create --email <email> --name "<name>"`, then add others from the **Admins** page.
 
+## Roles and permissions
+
+Each admin has one role (backend `admin_role`). A role grants read and/or write per feature: `dashboard`, `member`, `transaction`, `bank_review`, `settlement_review`, `log`, `iam`, `mcp` (write implies read). Super Admin has everything and can't be edited. The backend enforces this; the dashboard only hides what you can't use:
+
+- `GET /admin/me` returns the role, permissions and feature labels (`meQueryOptions`, `usePermissions().can(feature, level)`).
+- Each page's loader calls `requireFeature(feature)`; sidebar items come from `visibleSections(can)` in `lib/route-access.ts`. An admin with no access lands on `/no-access`.
+- **Admins** (`iam`): the Admins tab adds admins, changes roles and deactivates; the Roles tab creates and edits roles. You can't change your own role or deactivate yourself, and the last active Super Admin can't be removed.
+
 ## Connecting Claude (DB MCP)
 
 The backend's admin sign-in is also the OAuth server of its read-only DB MCP (`POST /mcp`, backend `docs/mcp.md`). When an admin connects Claude, the backend sends them to `/login` (the sign-in continues the OAuth request: `oauthProviderClient()` in `auth-client.ts` sends the page's signed query along) and then to `/oauth/consent` to allow the client once. Both pages only act on a request the backend signed.
