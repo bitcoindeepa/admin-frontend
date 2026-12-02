@@ -76,9 +76,8 @@ function SortableWidget({
       className={cn(
         "min-w-0",
         spanClass[span],
-        editing &&
-          "rounded-xl outline-1 outline-offset-4 outline-border outline-dashed",
-        isDragging && "relative z-10 opacity-80 shadow-lg"
+        isDragging &&
+          "relative z-10 rounded-xl opacity-90 shadow-xl ring-2 ring-primary/30"
       )}
     >
       <WidgetCard

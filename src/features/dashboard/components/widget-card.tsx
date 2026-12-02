@@ -22,6 +22,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
+import { useIsMobile } from "@/hooks/use-mobile"
+import { cn } from "@/lib/utils"
+
 import type { WidgetDefinition } from "../widgets/registry"
 
 export interface WidgetEditControls {
@@ -94,10 +97,17 @@ export function WidgetCard({
   edit?: WidgetEditControls
 }) {
   const { title, icon: Icon, link, Component: Content } = widget
+  const isMobile = useIsMobile()
   return (
-    <Card className="@container/widget h-full gap-4">
+    <Card
+      size="sm"
+      className={cn(
+        "@container/widget h-full",
+        edit && "bg-muted/30 ring-primary/20"
+      )}
+    >
       {edit && (
-        <div className="-mt-2 flex items-center justify-between gap-1 border-b px-4 pb-2">
+        <div className="-mt-1 flex items-center justify-between gap-1 border-b border-dashed px-3 pb-2">
           {dragHandle}
           <div className="flex items-center">
             <IconAction label="Move earlier" onClick={edit.onMoveEarlier}>
@@ -106,19 +116,24 @@ export function WidgetCard({
             <IconAction label="Move later" onClick={edit.onMoveLater}>
               <ArrowRightIcon />
             </IconAction>
-            <IconAction label="Narrower" onClick={edit.onNarrower}>
-              <MinusIcon />
-            </IconAction>
-            <IconAction label="Wider" onClick={edit.onWider}>
-              <PlusIcon />
-            </IconAction>
+            {/* Every widget is full width on phones: nothing to resize */}
+            {!isMobile && (
+              <>
+                <IconAction label="Narrower" onClick={edit.onNarrower}>
+                  <MinusIcon />
+                </IconAction>
+                <IconAction label="Wider" onClick={edit.onWider}>
+                  <PlusIcon />
+                </IconAction>
+              </>
+            )}
             <IconAction label={`Hide ${title}`} onClick={edit.onHide}>
               <EyeOffIcon />
             </IconAction>
           </div>
         </div>
       )}
-      <CardHeader className="gap-1">
+      <CardHeader className="min-h-7 gap-1">
         <CardTitle className="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground">
           <Icon className="size-4 shrink-0" />
           <span className="truncate">{title}</span>
@@ -138,7 +153,7 @@ export function WidgetCard({
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="flex-1">
+      <CardContent className="flex flex-1 flex-col">
         <WidgetErrorBoundary>
           <Content />
         </WidgetErrorBoundary>

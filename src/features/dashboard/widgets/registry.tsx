@@ -51,7 +51,6 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     description: "Total members, new in 30 days, KYC approved",
     icon: UsersIcon,
     defaultSpan: 3,
-    link: { to: "/members", label: "Members" },
     Component: MembersKpi,
   },
   subscriptions: {
@@ -137,7 +136,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
   },
   "recent-transactions": {
     title: "Recent transactions",
-    description: "Latest 10 PayHere payments",
+    description: "Latest PayHere payments",
     icon: ReceiptTextIcon,
     defaultSpan: 8,
     link: { to: "/transactions", label: "View all" },

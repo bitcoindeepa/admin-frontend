@@ -27,14 +27,14 @@ export function CollectedChartWidget() {
     data?.reduce((sum, day) => sum + day.unsettledGrossLkr, 0) ?? 0
 
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         {data
           ? `${formatLkr(total)} settled from ${formatNumber(payments)} payments in the last ${range} days${unsettled > 0 ? ` · ${formatLkr(unsettled)} unsettled` : ""}`
           : `Last ${range} days`}
       </p>
       {isPending ? (
-        <Skeleton className="h-[250px] w-full" />
+        <Skeleton className="min-h-[240px] w-full flex-1" />
       ) : isError ? (
         <p className="text-sm text-destructive">
           Couldn&apos;t load the chart: {error.message}
@@ -42,7 +42,7 @@ export function CollectedChartWidget() {
       ) : (
         <ChartContainer
           config={chartConfig}
-          className="aspect-auto h-[250px] w-full"
+          className="aspect-auto min-h-[240px] w-full flex-1"
         >
           <AreaChart data={data}>
             <defs>

@@ -20,14 +20,14 @@ export function NewMembersWidget() {
   const [range] = useAnalyticsRange()
   const { data, isPending, isError, error } = useDailyAnalytics(range)
 
-  if (isPending) return <Skeleton className="h-[220px] w-full" />
+  if (isPending) return <Skeleton className="min-h-[220px] w-full flex-1" />
   if (isError) {
     return <p className="text-sm text-destructive">{error.message}</p>
   }
 
   const total = data.reduce((sum, day) => sum + day.newUsers, 0)
   return (
-    <div className="space-y-3">
+    <div className="flex flex-1 flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         <span className="text-2xl font-semibold text-foreground tabular-nums">
           {formatNumber(total)}
@@ -36,7 +36,7 @@ export function NewMembersWidget() {
       </p>
       <ChartContainer
         config={chartConfig}
-        className="aspect-auto h-[180px] w-full"
+        className="aspect-auto min-h-[180px] w-full flex-1"
       >
         <BarChart data={data}>
           <CartesianGrid vertical={false} />

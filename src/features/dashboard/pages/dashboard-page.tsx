@@ -4,9 +4,10 @@ import { LayoutDashboardIcon, PlusIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 import { DashboardGrid } from "../components/dashboard-grid"
-import { DashboardToolbar, EditBanner } from "../components/dashboard-toolbar"
+import { DashboardActions, EditBar } from "../components/dashboard-toolbar"
 import { WidgetLibrary } from "../components/widget-library"
 import { useDashboardLayout } from "../hooks/use-dashboard-layout"
 import { DEFAULT_PRESET, PRESETS } from "../layout/layout"
@@ -18,36 +19,29 @@ export function DashboardPage() {
   const [editing, setEditing] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
 
+  const openLibrary = () => {
+    setEditing(true)
+    setLibraryOpen(true)
+  }
+
   return (
-    <div className="space-y-6">
+    // Room under the last widget for the floating edit bar
+    <div className={cn("space-y-6", editing && "pb-24")}>
       <PageHeader
         icon={LayoutDashboardIcon}
         title="Dashboard"
         description="Members, sales and bitcoin at a glance"
-        onRefresh={() =>
-          void queryClient.invalidateQueries({ queryKey: ["admin"] })
-        }
-        refreshing={fetching}
-      />
-
-      <DashboardToolbar
-        layout={layout}
-        editing={editing}
-        onEditingChange={setEditing}
-      />
-
-      {editing && (
-        <EditBanner
-          hiddenCount={layout.hidden.length}
-          canReset={layout.activePreset !== DEFAULT_PRESET}
-          onAdd={() => setLibraryOpen(true)}
-          onReset={() => layout.applyPreset(DEFAULT_PRESET)}
-          onDone={() => {
-            setEditing(false)
-            setLibraryOpen(false)
-          }}
+      >
+        <DashboardActions
+          layout={layout}
+          editing={editing}
+          onCustomize={() => setEditing(true)}
+          onRefresh={() =>
+            void queryClient.invalidateQueries({ queryKey: ["admin"] })
+          }
+          refreshing={fetching}
         />
-      )}
+      </PageHeader>
 
       {layout.layout.order.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
@@ -55,14 +49,7 @@ export function DashboardPage() {
             Your dashboard is empty.
           </p>
           <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setEditing(true)
-                setLibraryOpen(true)
-              }}
-            >
+            <Button variant="outline" size="sm" onClick={openLibrary}>
               <PlusIcon />
               Add widgets
             </Button>
@@ -76,6 +63,19 @@ export function DashboardPage() {
         </div>
       ) : (
         <DashboardGrid layout={layout} editing={editing} />
+      )}
+
+      {editing && (
+        <EditBar
+          hiddenCount={layout.hidden.length}
+          canReset={layout.activePreset !== DEFAULT_PRESET}
+          onAdd={() => setLibraryOpen(true)}
+          onReset={() => layout.applyPreset(DEFAULT_PRESET)}
+          onDone={() => {
+            setEditing(false)
+            setLibraryOpen(false)
+          }}
+        />
       )}
 
       <WidgetLibrary

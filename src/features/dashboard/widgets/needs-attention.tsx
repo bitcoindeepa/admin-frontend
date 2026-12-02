@@ -45,7 +45,7 @@ export function NeedsAttentionWidget() {
       key: "sales",
       count: r.salesInReview.total,
       label: "Sales needing review",
-      hint: "Sats collected, payout outcome unknown",
+      hint: "Payout outcome unknown",
       to: "/settlement-reviews",
       urgent: true,
     },
@@ -53,7 +53,7 @@ export function NeedsAttentionWidget() {
       key: "stopped",
       count: r.stoppedSettlements.total,
       label: "Stopped settlements",
-      hint: "Retries used up: check the reason, then retry",
+      hint: "Retries used up",
       to: "/settlement-reviews",
       urgent: true,
     },
@@ -61,7 +61,7 @@ export function NeedsAttentionWidget() {
       key: "held",
       count: r.heldBuys.total,
       label: "Held one-time buys",
-      hint: "Release, or refund in PayHere",
+      hint: "Release or refund",
       to: "/settlement-reviews",
       urgent: true,
     },
@@ -69,21 +69,21 @@ export function NeedsAttentionWidget() {
       key: "plans",
       count: r.plansStillBilling.total,
       label: "Ended plans still billing",
-      hint: "PayHere may still charge the member",
+      hint: "PayHere may still charge",
       to: "/settlement-reviews",
     },
     bank.data && {
       key: "bank",
       count: bank.data.pending,
       label: "Bank accounts to verify",
-      hint: "Members wait on these to sell",
+      hint: "Needed before selling",
       to: "/bank-reviews",
     },
     summary.data && {
       key: "unsettled",
       count: summary.data.unsettled.count,
       label: "Unsettled payments",
-      hint: `${formatLkr(summary.data.unsettled.grossLkr)} paid, sats not sent yet`,
+      hint: `${formatLkr(summary.data.unsettled.grossLkr)} paid, sats not sent`,
       to: "/transactions",
     },
   ].filter((item): item is Item => !!item && item.count > 0)
@@ -103,14 +103,14 @@ export function NeedsAttentionWidget() {
           key={item.key}
           to={item.to}
           className={cn(
-            "flex items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50",
+            "flex items-center gap-3 rounded-lg border px-3 py-2.5 transition-colors hover:bg-muted/50",
             item.urgent &&
               "border-amber-500/40 bg-amber-500/5 hover:bg-amber-500/10"
           )}
         >
           <span
             className={cn(
-              "flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-semibold tabular-nums",
+              "flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-semibold tabular-nums",
               item.urgent &&
                 "bg-amber-500/15 text-amber-800 dark:text-amber-300"
             )}
