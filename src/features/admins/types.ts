@@ -1,7 +1,5 @@
 import type { PermissionMap } from "@/features/auth"
 
-export const MIN_ADMIN_PASSWORD_LENGTH = 12
-
 export interface AdminUser {
   id: string
   name: string
@@ -13,11 +11,28 @@ export interface AdminUser {
   createdAt: string
 }
 
-export interface CreateAdminInput {
+export interface InviteInput {
   email: string
   name: string
-  password: string
   roleId: string
+}
+
+export interface AdminInvite {
+  id: string
+  email: string
+  name: string
+  roleId: string
+  roleName: string
+  invitedBy: string | null
+  expiresAt: string
+  expired: boolean
+  createdAt: string
+}
+
+/** After (re)sending: the link comes back only when the email wasn't sent. */
+export interface SentInvite extends AdminInvite {
+  emailSent: boolean
+  link: string | null
 }
 
 export interface AdminRole {
