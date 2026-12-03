@@ -90,7 +90,7 @@ export function DashboardActions({
               }}
             >
               {PRESET_IDS.map((id) => (
-                <DropdownMenuRadioItem key={id} value={id}>
+                <DropdownMenuRadioItem key={id} value={id} closeOnClick>
                   {PRESETS[id].label}
                 </DropdownMenuRadioItem>
               ))}
