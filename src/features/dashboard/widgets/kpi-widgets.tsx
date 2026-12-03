@@ -137,3 +137,22 @@ export function KycApprovedKpi() {
     />
   )
 }
+
+export function SoldKpi() {
+  return (
+    <Kpi
+      pick={({ sells }) =>
+        sells
+          ? {
+              value: formatLkr(sells.paidOutLkr),
+              primary: `${formatLkr(sells.paidOutLkrLast30Days)} in the last 30 days`,
+              secondary: `${formatNumber(sells.completed)} sales · ${formatNumber(sells.satoshis)} sats bought back`,
+            }
+          : {
+              value: "—",
+              secondary: "Needs the latest backend",
+            }
+      }
+    />
+  )
+}

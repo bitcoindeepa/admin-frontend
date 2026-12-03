@@ -1,8 +1,11 @@
-import { Link } from "react-router"
-
 import { Skeleton } from "@/components/ui/skeleton"
 import { kycLabel, useKycBreakdown, type KycStatus } from "@/features/members"
-import { formatNumber } from "@/lib/format"
+import { ApiError } from "@/lib/api"
+
+import { useAnalyticsBreakdowns } from "../hooks/use-analytics"
+import { useAnalyticsRange } from "../hooks/use-analytics-range"
+import { BreakdownBars, type BreakdownRow } from "./breakdown-bars"
+import { WidgetError } from "./widget-error"
 
 const barClass: Record<KycStatus, string> = {
   APPROVED: "bg-green-600 dark:bg-green-500",
@@ -15,46 +18,48 @@ const barClass: Record<KycStatus, string> = {
   ABANDONED: "bg-muted-foreground/60",
 }
 
+// Funnel order: furthest along first
+const ORDER: KycStatus[] = [
+  "APPROVED",
+  "IN_REVIEW",
+  "IN_PROGRESS",
+  "NOT_STARTED",
+  "DECLINED",
+  "KYC_EXPIRED",
+  "EXPIRED",
+  "ABANDONED",
+]
+
+function toRows(counts: { status: string; count: number }[]): BreakdownRow[] {
+  const byStatus = new Map(counts.map((c) => [c.status, c.count]))
+  return ORDER.filter((status) => (byStatus.get(status) ?? 0) > 0).map(
+    (status) => ({
+      key: status,
+      label: kycLabel(status),
+      count: byStatus.get(status) ?? 0,
+      barClass: barClass[status],
+      to: `/members?kyc=${status}`,
+    })
+  )
+}
+
+/** For an API without /admin/analytics/breakdowns: 8 member-list totals */
+function KycFunnelFromMembers() {
+  const { data, isPending, error } = useKycBreakdown()
+  if (error) return <WidgetError error={error} />
+  if (isPending || !data) return <Skeleton className="h-48 w-full" />
+  return <BreakdownBars rows={toRows(data)} empty="No members yet" />
+}
+
 /** Members per KYC status; each row opens the Members list filtered to it. */
 export function KycFunnelWidget() {
-  const { data, isPending, error } = useKycBreakdown()
+  const [range] = useAnalyticsRange()
+  const { data, isPending, error } = useAnalyticsBreakdowns(range)
 
-  if (error) return <p className="text-sm text-destructive">{error.message}</p>
-  if (isPending || !data) {
-    return (
-      <div className="space-y-3">
-        {Array.from({ length: 5 }, (_, i) => (
-          <Skeleton key={i} className="h-8 w-full" />
-        ))}
-      </div>
-    )
+  if (error instanceof ApiError && error.status === 404) {
+    return <KycFunnelFromMembers />
   }
-
-  const rows = data.filter((row) => row.count > 0)
-  const max = Math.max(1, ...rows.map((row) => row.count))
-  return (
-    <ul className="space-y-2.5">
-      {rows.map((row) => (
-        <li key={row.status}>
-          <Link
-            to={`/members?kyc=${row.status}`}
-            className="-m-1 block rounded-md p-1 hover:bg-muted/50"
-          >
-            <span className="mb-1 flex justify-between text-sm">
-              <span>{kycLabel(row.status)}</span>
-              <span className="font-medium tabular-nums">
-                {formatNumber(row.count)}
-              </span>
-            </span>
-            <span className="block h-1.5 rounded-full bg-muted">
-              <span
-                className={`block h-1.5 rounded-full ${barClass[row.status]}`}
-                style={{ width: `${Math.max(2, (row.count / max) * 100)}%` }}
-              />
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  )
+  if (error) return <WidgetError error={error} />
+  if (isPending) return <Skeleton className="h-48 w-full" />
+  return <BreakdownBars rows={toRows(data.kyc)} empty="No members yet" />
 }

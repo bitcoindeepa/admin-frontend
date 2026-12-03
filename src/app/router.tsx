@@ -6,6 +6,7 @@ import { BankReviewsPage } from "@/features/bank-reviews"
 import { DashboardPage } from "@/features/dashboard"
 import { MembersPage } from "@/features/members"
 import { SettlementReviewsPage } from "@/features/settlement-reviews"
+import { SellsPage } from "@/features/sells"
 import { TransactionsPage } from "@/features/transactions"
 import {
   ConsentPage,
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/dashboard" replace /> },
           { path: "dashboard", Component: DashboardPage },
           { path: "transactions", Component: TransactionsPage },
+          { path: "sells", Component: SellsPage },
           { path: "members", Component: MembersPage },
           { path: "bank-reviews", Component: BankReviewsPage },
           { path: "settlement-reviews", Component: SettlementReviewsPage },

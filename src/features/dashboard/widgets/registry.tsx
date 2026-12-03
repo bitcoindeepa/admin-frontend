@@ -6,6 +6,10 @@ import {
   BitcoinIcon,
   ChartAreaIcon,
   ChartColumnIcon,
+  ChartBarStackedIcon,
+  HandCoinsIcon,
+  ListChecksIcon,
+  TagIcon,
   HourglassIcon,
   ReceiptTextIcon,
   RepeatIcon,
@@ -17,7 +21,9 @@ import {
 } from "lucide-react"
 
 import type { WidgetId, WidgetSpan } from "../layout/layout"
+import { ActivePlansWidget } from "./active-plans"
 import { AdminActivityWidget } from "./admin-activity"
+import { BtcPriceWidget } from "./btc-price"
 import { CollectedChartWidget } from "./collected-chart"
 import {
   BitcoinKpi,
@@ -25,13 +31,16 @@ import {
   FeesKpi,
   KycApprovedKpi,
   MembersKpi,
+  SoldKpi,
   SubscriptionsKpi,
   UnsettledKpi,
 } from "./kpi-widgets"
 import { KycFunnelWidget } from "./kyc-funnel"
 import { NeedsAttentionWidget } from "./needs-attention"
 import { NewMembersWidget } from "./new-members-chart"
+import { RecentSellsWidget } from "./recent-sells"
 import { RecentTransactionsWidget } from "./recent-transactions"
+import { SellStatusesWidget } from "./sell-statuses"
 import { SystemHealthWidget } from "./system-health"
 
 export interface WidgetDefinition {
@@ -61,8 +70,8 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     Component: SubscriptionsKpi,
   },
   collected: {
-    title: "Collected",
-    description: "Settled LKR, all time and last 30 days",
+    title: "Bought (settled)",
+    description: "Settled LKR from buys and plans, all time and last 30 days",
     icon: BanknoteIcon,
     defaultSpan: 3,
     Component: CollectedKpi,
@@ -105,8 +114,8 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     Component: NeedsAttentionWidget,
   },
   "collected-chart": {
-    title: "Collected (LKR)",
-    description: "Daily settled and unsettled LKR",
+    title: "Buy & sell volume (LKR)",
+    description: "Daily LKR bought, paid out to sellers, and unsettled",
     icon: ChartAreaIcon,
     defaultSpan: 8,
     Component: CollectedChartWidget,
@@ -149,5 +158,42 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     defaultSpan: 12,
     link: { to: "/audit-log", label: "Audit log" },
     Component: AdminActivityWidget,
+  },
+  sold: {
+    title: "Sold (paid out)",
+    description: "LKR paid out to members who sold sats",
+    icon: HandCoinsIcon,
+    defaultSpan: 3,
+    Component: SoldKpi,
+  },
+  "sell-statuses": {
+    title: "Sell orders",
+    description: "Sales started in the chosen range, by status",
+    icon: ChartBarStackedIcon,
+    defaultSpan: 4,
+    link: { to: "/sells", label: "Sells" },
+    Component: SellStatusesWidget,
+  },
+  "recent-sells": {
+    title: "Recent sells",
+    description: "Latest sales and their payouts",
+    icon: ListChecksIcon,
+    defaultSpan: 6,
+    link: { to: "/sells", label: "View all" },
+    Component: RecentSellsWidget,
+  },
+  "btc-price": {
+    title: "BTC price",
+    description: "Live BTC/LKR and the buy and sell fees",
+    icon: TagIcon,
+    defaultSpan: 4,
+    Component: BtcPriceWidget,
+  },
+  "active-plans": {
+    title: "Active plans",
+    description: "Active subscriptions per package",
+    icon: RepeatIcon,
+    defaultSpan: 6,
+    Component: ActivePlansWidget,
   },
 }
