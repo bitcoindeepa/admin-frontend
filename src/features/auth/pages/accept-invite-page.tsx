@@ -38,7 +38,12 @@ export function AcceptInvitePage() {
             toast.success("Welcome to BitcoinDeepa Admin")
             navigate("/", { replace: true })
           },
-          onError: () => navigate("/login", { replace: true }),
+          // The account exists even though signing in didn't work: say so,
+          // or it looks like accepting the invite failed
+          onError: () => {
+            toast.success("Your account is ready. Please sign in.")
+            navigate("/login", { replace: true })
+          },
         }
       ),
   })
