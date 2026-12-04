@@ -16,6 +16,7 @@ export const WIDGET_IDS = [
   "kyc-funnel",
   "system-health",
   "recent-transactions",
+  "buyers-vs-price",
   "admin-activity",
 ] as const
 export type WidgetId = (typeof WIDGET_IDS)[number]
@@ -43,6 +44,7 @@ export const PRESETS: Record<
         "subscriptions",
         "needs-attention",
         "collected-chart",
+        "buyers-vs-price",
         "recent-transactions",
         "new-members",
       ],
@@ -53,6 +55,7 @@ export const PRESETS: Record<
         subscriptions: 3,
         "needs-attention": 4,
         "collected-chart": 8,
+        "buyers-vs-price": 12,
         "recent-transactions": 8,
         "new-members": 4,
       },
