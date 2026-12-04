@@ -4,6 +4,7 @@ import { isAdmin, sessionQueryOptions } from "./session"
 import { hasOAuthRequest } from "./auth-client"
 import { meQueryOptions } from "./me"
 import { hasPermission, type AdminFeature } from "../types"
+import { ApiError } from "@/lib/api"
 import { queryClient } from "@/lib/query-client"
 import { defaultPath } from "@/lib/route-access"
 
@@ -47,12 +48,31 @@ export async function requireAdmin({ request }: LoaderFunctionArgs) {
   return null
 }
 
-/** The admin's role and permissions, or null if they can't be loaded. */
-async function loadMe() {
+/** Where /login sends the admin back to after signing in */
+const loginRedirect = (request: Request) => {
+  const { pathname, search } = new URL(request.url)
+  return redirect(`/login?redirect=${encodeURIComponent(pathname + search)}`)
+}
+
+/**
+ * The admin's role and permissions. Only a 401 (session gone) or 403 (not an
+ * admin any more) means "sign in again": then the cached session is dropped,
+ * so /login doesn't see it and bounce straight back. Any other failure (5xx,
+ * network) is thrown to the route's error page, which can retry; sending it
+ * to /login would loop, since the session is still valid.
+ */
+async function loadMe(request: Request) {
   try {
     return await queryClient.query(meQueryOptions)
-  } catch {
-    return null
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      (error.status === 401 || error.status === 403)
+    ) {
+      queryClient.removeQueries({ queryKey: ["auth"] })
+      throw loginRedirect(request)
+    }
+    throw error
   }
 }
 
@@ -64,11 +84,7 @@ async function loadMe() {
 export const requireFeature =
   (feature: AdminFeature) =>
   async ({ request }: LoaderFunctionArgs) => {
-    const me = await loadMe()
-    if (!me) {
-      const { pathname, search } = new URL(request.url)
-      throw redirect(`/login?redirect=${encodeURIComponent(pathname + search)}`)
-    }
+    const me = await loadMe(request)
     if (!hasPermission(me, feature)) {
       throw redirect(defaultPath((f, level) => hasPermission(me, f, level)))
     }
@@ -76,11 +92,9 @@ export const requireFeature =
   }
 
 /** Loader for "/": the first page this admin may see. */
-export async function redirectToDefault() {
-  const me = await loadMe()
-  return redirect(
-    me ? defaultPath((f, level) => hasPermission(me, f, level)) : "/login"
-  )
+export async function redirectToDefault({ request }: LoaderFunctionArgs) {
+  const me = await loadMe(request)
+  return redirect(defaultPath((f, level) => hasPermission(me, f, level)))
 }
 
 /**
