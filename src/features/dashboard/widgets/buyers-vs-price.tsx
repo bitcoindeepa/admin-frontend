@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import {
   CartesianGrid,
@@ -101,7 +101,8 @@ function BuyShape(props: {
   const r = radius(payload.amount)
   const uri = avatarUri(payload.avatarSeed)
   const id = `buy-${payload.memberId}-${payload.t}`
-  const hot = active === payload
+  // By key, not identity: a refetch hands the chart new objects
+  const hot = active?.memberId === payload.memberId && active.t === payload.t
   return (
     <g
       tabIndex={0}
@@ -203,11 +204,15 @@ function Chart({ data }: { data: BuyersVsPrice }) {
   const lo = Math.min(...prices)
   const hi = Math.max(...prices)
   const pad = (hi - lo) * 0.08 || hi * 0.02
-  const plotted: PlotBuy[] = data.buys.map((b) => ({
-    ...b,
-    amount: b.lkr,
-    lkr: b.priceLkr,
-  }))
+  const plotted = useMemo<PlotBuy[]>(
+    () =>
+      data.buys.map((b) => ({
+        ...b,
+        amount: b.lkr,
+        lkr: b.priceLkr,
+      })),
+    [data.buys]
+  )
   const start = Math.min(data.from, data.price[0]?.t ?? data.from)
   const end = Math.max(data.price.at(-1)?.t ?? data.to, data.to)
   return (

@@ -73,6 +73,8 @@ export interface BuyersVsPrice {
   }
 }
 
+const SHORT_PERIODS: BuyersPeriod[] = ["dip", "24h", "7d"]
+
 export const buyersVsPriceQueryOptions = (
   period: BuyersPeriod,
   oneTimeOnly: boolean
@@ -83,5 +85,7 @@ export const buyersVsPriceQueryOptions = (
       apiFetch<BuyersVsPrice>(
         `/admin/analytics/buyers-vs-price?period=${period}&oneTimeOnly=${oneTimeOnly}`
       ),
-    refetchInterval: 30_000,
+    // Each load is an audit log READ row: refresh the short views every
+    // minute, the long ones (whose buckets are hours or days) every 5 minutes
+    refetchInterval: SHORT_PERIODS.includes(period) ? 60_000 : 5 * 60_000,
   })
