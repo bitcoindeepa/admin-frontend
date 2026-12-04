@@ -15,6 +15,7 @@ import { useAnalyticsRange } from "../hooks/use-analytics-range"
 const chartConfig = {
   grossLkr: { label: "Settled", color: "var(--primary)" },
   unsettledGrossLkr: { label: "Unsettled", color: "var(--chart-4)" },
+  soldLkr: { label: "Sold (paid out)", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
 export function CollectedChartWidget() {
@@ -25,12 +26,15 @@ export function CollectedChartWidget() {
   const payments = data?.reduce((sum, day) => sum + day.payments, 0) ?? 0
   const unsettled =
     data?.reduce((sum, day) => sum + day.unsettledGrossLkr, 0) ?? 0
+  // Older backends don't send sales per day
+  const hasSales = data?.some((day) => day.soldLkr !== undefined) ?? false
+  const sold = data?.reduce((sum, day) => sum + (day.soldLkr ?? 0), 0) ?? 0
 
   return (
     <div className="flex flex-1 flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         {data
-          ? `${formatLkr(total)} settled from ${formatNumber(payments)} payments in the last ${range} days${unsettled > 0 ? ` · ${formatLkr(unsettled)} unsettled` : ""}`
+          ? `${formatLkr(total)} bought in ${formatNumber(payments)} payments${hasSales ? ` · ${formatLkr(sold)} paid out to sellers` : ""}${unsettled > 0 ? ` · ${formatLkr(unsettled)} unsettled` : ""} · last ${range} days`
           : `Last ${range} days`}
       </p>
       {isPending ? (
@@ -108,6 +112,16 @@ export function CollectedChartWidget() {
               stroke="var(--color-unsettledGrossLkr)"
               strokeDasharray="4 4"
             />
+            {hasSales && (
+              <Area
+                dataKey="soldLkr"
+                type="monotone"
+                fill="var(--color-soldLkr)"
+                fillOpacity={0.12}
+                stroke="var(--color-soldLkr)"
+                strokeWidth={2}
+              />
+            )}
           </AreaChart>
         </ChartContainer>
       )}

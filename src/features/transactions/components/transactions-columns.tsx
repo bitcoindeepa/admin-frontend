@@ -84,11 +84,10 @@ export const transactionColumns: DataTableColumns<Transaction> = [
   settled,
 ]
 
-/** Compact set for the dashboard's recent list */
+/** Compact set for the dashboard's recent list (no plan: fits a 2/3-width card) */
 export const recentTransactionColumns: DataTableColumns<Transaction> = [
   date,
   member,
-  plan,
   amount,
   sats,
   status,

@@ -27,7 +27,7 @@ export function RecentTransactionsWidget() {
   // The table clips rather than scrolls: give it room and scroll the widget instead
   return (
     <div className="-mx-1 overflow-x-auto px-1">
-      <div className="md:min-w-[780px]">
+      <div className="md:min-w-[660px]">
         <TransactionsTable
           transactions={data.items.slice(0, isMobile ? 5 : 6)}
         />
