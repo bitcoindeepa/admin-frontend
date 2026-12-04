@@ -12,6 +12,7 @@ import {
   ListChecksIcon,
   TagIcon,
   HourglassIcon,
+  DropletsIcon,
   ReceiptTextIcon,
   RepeatIcon,
   ScrollTextIcon,
@@ -38,6 +39,7 @@ import {
   UnsettledKpi,
 } from "./kpi-widgets"
 import { KycFunnelWidget } from "./kyc-funnel"
+import { LiquidityWidget } from "./liquidity"
 import { NeedsAttentionWidget } from "./needs-attention"
 import { NewMembersWidget } from "./new-members-chart"
 import { RecentSellsWidget } from "./recent-sells"
@@ -204,5 +206,13 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: RepeatIcon,
     defaultSpan: 6,
     Component: ActivePlansWidget,
+  },
+  liquidity: {
+    title: "Wallet liquidity",
+    description:
+      "DCA hot wallet and Ceylon Cash multisig balances, and when to top up",
+    icon: DropletsIcon,
+    defaultSpan: 12,
+    Component: LiquidityWidget,
   },
 }
