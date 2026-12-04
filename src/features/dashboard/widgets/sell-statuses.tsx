@@ -31,6 +31,12 @@ const barClass: Record<SellStatus, string> = {
   NEEDS_REVIEW: "bg-red-600 dark:bg-red-500",
 }
 
+/** YYYY-MM-DD in Sri Lanka time, `daysAgo` days before today */
+const colomboDay = (daysAgo: number) =>
+  new Date(Date.now() - daysAgo * 864e5).toLocaleDateString("en-CA", {
+    timeZone: "Asia/Colombo",
+  })
+
 /** Sell orders started in the chosen range, per status. */
 export function SellStatusesWidget() {
   const [range] = useAnalyticsRange()
@@ -39,6 +45,8 @@ export function SellStatusesWidget() {
   if (error) return <WidgetError error={error} />
   if (isPending) return <Skeleton className="h-48 w-full" />
 
+  // The range's days, today included (like the daily charts)
+  const from = colomboDay(range - 1)
   const byStatus = new Map(data.sellStatuses.map((s) => [s.status, s.count]))
   const rows = ORDER.filter((status) => (byStatus.get(status) ?? 0) > 0).map(
     (status) => ({
@@ -46,7 +54,8 @@ export function SellStatusesWidget() {
       label: sellStatusLabel(status),
       count: byStatus.get(status) ?? 0,
       barClass: barClass[status],
-      to: `/sells?status=${status}`,
+      // Same days as the count, so the Sells page lists the same orders
+      to: `/sells?status=${status}&from=${from}`,
     })
   )
   return (
