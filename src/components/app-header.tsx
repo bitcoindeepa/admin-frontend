@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { useSession, useSignOut } from "@/features/auth"
+import { usePermissions, useSession, useSignOut } from "@/features/auth"
 
 function initials(name: string) {
   return name
@@ -28,6 +28,7 @@ function initials(name: string) {
 export function AppHeader() {
   const { data: session } = useSession()
   const signOut = useSignOut()
+  const { roleName } = usePermissions()
   const user = session?.user
 
   return (
@@ -67,7 +68,7 @@ export function AppHeader() {
                         variant="secondary"
                         className="px-1.5 py-0 text-xs"
                       >
-                        Admin
+                        {roleName ?? "No role"}
                       </Badge>
                     </div>
                     <p className="truncate text-xs leading-none text-muted-foreground">

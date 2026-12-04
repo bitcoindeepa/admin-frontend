@@ -2,6 +2,7 @@ import { useState } from "react"
 import { CheckCircle2Icon, XCircleIcon } from "lucide-react"
 
 import { DetailRow, DetailSection } from "@/components/detail-list"
+import { usePermissions } from "@/features/auth"
 import { KycBadge } from "@/features/members"
 import { StatusBadge, type StatusTone } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
@@ -45,6 +46,7 @@ export function BankReviewDetailsSheet({
   const [approving, setApproving] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const kycApproved = review?.kycStatus === "APPROVED"
+  const canDecide = usePermissions().can("bank_review", "write")
 
   return (
     <Sheet open={review !== null} onOpenChange={(open) => !open && onClose()}>
@@ -119,7 +121,7 @@ export function BankReviewDetailsSheet({
               </div>
             </div>
 
-            {review.status === "PENDING_REVIEW" && (
+            {canDecide && review.status === "PENDING_REVIEW" && (
               <SheetFooter className="flex-row justify-end border-t">
                 <Button variant="outline" onClick={() => setRejecting(true)}>
                   <XCircleIcon className="text-destructive" />

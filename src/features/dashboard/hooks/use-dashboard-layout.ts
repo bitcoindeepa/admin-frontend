@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react"
 
-import { useSession } from "@/features/auth"
+import { usePermissions, useSession } from "@/features/auth"
 
 import {
   DEFAULT_PRESET,
@@ -101,12 +101,18 @@ export function useDashboardLayout() {
     [layout]
   )
 
-  const hidden = useMemo(
-    () =>
-      (Object.keys(WIDGETS) as WidgetId[]).filter(
-        (id) => !layout.order.includes(id)
-      ),
-    [layout.order]
+  // Widgets whose data this admin's role can't read are left out of both the
+  // dashboard and the library; the saved layout keeps them for when it can
+  const { can } = usePermissions()
+  const allowed = (id: WidgetId) => {
+    const feature = WIDGETS[id].feature
+    return !feature || can(feature)
+  }
+  const order = layout.order.filter(allowed)
+  const orderKey = order.join()
+
+  const hidden = (Object.keys(WIDGETS) as WidgetId[]).filter(
+    (id) => allowed(id) && !layout.order.includes(id)
   )
 
   const actions = useMemo(
@@ -125,15 +131,20 @@ export function useDashboardLayout() {
           order.splice(from < to ? at + 1 : at, 0, id)
           return { ...current, order }
         }),
-      /** One place earlier (-1) or later (+1) */
+      /** Swap with the next shown widget before (-1) or after (+1) it */
       shift: (id: WidgetId, direction: 1 | -1) =>
         setLayout((current) => {
-          const order = [...current.order]
-          const i = order.indexOf(id)
-          const j = i + direction
-          if (i === -1 || j < 0 || j >= order.length) return current
-          ;[order[i], order[j]] = [order[j], order[i]]
-          return { ...current, order }
+          const shown = orderKey.split(",") as WidgetId[]
+          const k = shown.indexOf(id) + direction
+          if (shown.indexOf(id) === -1 || k < 0 || k >= shown.length) {
+            return current
+          }
+          const next = [...current.order]
+          const i = next.indexOf(id)
+          const j = next.indexOf(shown[k])
+          if (i === -1 || j === -1) return current
+          ;[next[i], next[j]] = [next[j], next[i]]
+          return { ...current, order: next }
         }),
       resize: (id: WidgetId, direction: 1 | -1) =>
         setLayout((current) => ({
@@ -158,10 +169,11 @@ export function useDashboardLayout() {
             : { ...current, order: [...current.order, id] }
         ),
     }),
-    [setLayout]
+    [setLayout, orderKey]
   )
 
-  return { layout, spanOf, activePreset, hidden, ...actions }
+  /** `order`: the widgets shown, in order (the role may hide some of the layout's) */
+  return { layout, order, spanOf, activePreset, hidden, ...actions }
 }
 
 export type DashboardLayoutApi = ReturnType<typeof useDashboardLayout>
