@@ -2,11 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { meQueryOptions } from "@/features/auth"
 import {
-  createAdmin,
+  createInvite,
   createRole,
   deleteRole,
   getAdmins,
+  getInvites,
   getRoles,
+  resendInvite,
+  revokeInvite,
   setAdminActive,
   setAdminRole,
   updateRole,
@@ -15,9 +18,14 @@ import type { RoleInput } from "../types"
 
 const ADMINS = ["admin", "iam", "users"] as const
 const ROLES = ["admin", "iam", "roles"] as const
+const INVITES = ["admin", "iam", "invites"] as const
 
 export function useAdmins() {
   return useQuery({ queryKey: ADMINS, queryFn: getAdmins })
+}
+
+export function useInvites() {
+  return useQuery({ queryKey: INVITES, queryFn: getInvites })
 }
 
 export function useRoles() {
@@ -34,9 +42,19 @@ function useInvalidateIam() {
     ])
 }
 
-export function useCreateAdmin() {
+export function useCreateInvite() {
   const invalidate = useInvalidateIam()
-  return useMutation({ mutationFn: createAdmin, onSettled: invalidate })
+  return useMutation({ mutationFn: createInvite, onSettled: invalidate })
+}
+
+export function useResendInvite() {
+  const invalidate = useInvalidateIam()
+  return useMutation({ mutationFn: resendInvite, onSettled: invalidate })
+}
+
+export function useRevokeInvite() {
+  const invalidate = useInvalidateIam()
+  return useMutation({ mutationFn: revokeInvite, onSettled: invalidate })
 }
 
 export function useSetAdminRole() {

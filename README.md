@@ -10,7 +10,10 @@ cp .env.example .env   # VITE_API_URL = BitcoinDeepa-DCA-BE URL
 bun run dev
 ```
 
-Sign-in uses the backend's Better Auth (`/api/admin-auth`). Only admins can sign in; create the first one on the backend with `bun run admin:create --email <email> --name "<name>"`, then add others from the **Admins** page.
+Sign-in uses the backend's Better Auth (`/api/admin-auth`). Only admins can sign in; create the first one on the backend with `bun run admin:create --email <email> --name "<name>"`, then invite others from the **Admins** page.
+
+- **Invites:** Admins → Invite admin emails a link (7 days, works once) to `/accept-invite`, where they set a password and are signed in with the invite's role. Open invites are on the Invites tab (resend = new link, revoke). If the backend can't email (no Resend config, or it failed), the dashboard shows the link to send privately.
+- **Forgot password:** `/forgot-password` emails a 1-hour link to `/reset-password`. A reset signs the admin out everywhere.
 
 ## Roles and permissions
 
@@ -18,7 +21,7 @@ Each admin has one role (backend `admin_role`). A role grants read and/or write 
 
 - `GET /admin/me` returns the role, permissions and feature labels (`meQueryOptions`, `usePermissions().can(feature, level)`).
 - Each page's loader calls `requireFeature(feature)`; sidebar items come from `visibleSections(can)` in `lib/route-access.ts`. An admin with no access lands on `/no-access`.
-- **Admins** (`iam`): the Admins tab adds admins, changes roles and deactivates; the Roles tab creates and edits roles. You can't change your own role or deactivate yourself, and the last active Super Admin can't be removed.
+- **Admins** (`iam`): the Admins tab changes roles and deactivates; the Invites tab tracks invites; the Roles tab creates and edits roles. You can't change your own role or deactivate yourself, and the last active Super Admin can't be removed.
 
 ## Connecting Claude (DB MCP)
 

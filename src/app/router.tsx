@@ -9,8 +9,11 @@ import { SettlementReviewsPage } from "@/features/settlement-reviews"
 import { SellsPage } from "@/features/sells"
 import { TransactionsPage } from "@/features/transactions"
 import {
+  AcceptInvitePage,
   ConsentPage,
+  ForgotPasswordPage,
   LoginPage,
+  ResetPasswordPage,
   redirectIfSignedIn,
   redirectToDefault,
   requireAdmin,
@@ -33,6 +36,14 @@ export const router = createBrowserRouter([
     HydrateFallback: LoadingScreen,
     children: [
       { path: "/login", loader: redirectIfSignedIn, Component: LoginPage },
+      {
+        path: "/forgot-password",
+        loader: redirectIfSignedIn,
+        Component: ForgotPasswordPage,
+      },
+      // Links from emails: work signed in or not
+      { path: "/reset-password", Component: ResetPasswordPage },
+      { path: "/accept-invite", Component: AcceptInvitePage },
       // The backend's OAuth server (DB MCP) asks a signed-in admin to approve a client here
       { path: "/oauth/consent", loader: requireAdmin, Component: ConsentPage },
       {

@@ -2,14 +2,24 @@ import { apiDelete, apiFetch, apiPatch, apiPost } from "@/lib/api"
 import type {
   AdminRole,
   AdminUser,
-  CreateAdminInput,
+  AdminInvite,
+  InviteInput,
   RoleInput,
+  SentInvite,
 } from "../types"
 
 export const getAdmins = () => apiFetch<AdminUser[]>("/admin/iam/users")
 
-export const createAdmin = (input: CreateAdminInput) =>
-  apiPost<AdminUser>("/admin/iam/users", input)
+export const getInvites = () => apiFetch<AdminInvite[]>("/admin/iam/invites")
+
+export const createInvite = (input: InviteInput) =>
+  apiPost<SentInvite>("/admin/iam/invites", input)
+
+export const resendInvite = (id: string) =>
+  apiPost<SentInvite>(`/admin/iam/invites/${id}/resend`)
+
+export const revokeInvite = (id: string) =>
+  apiDelete<{ id: string }>(`/admin/iam/invites/${id}`)
 
 export const setAdminRole = (id: string, roleId: string | null) =>
   apiPatch<AdminUser>(`/admin/iam/users/${encodeURIComponent(id)}/role`, {
