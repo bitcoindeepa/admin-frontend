@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { authClient } from "../api/auth-client"
-import { sessionQueryOptions } from "../api/session"
 
 export interface SignInInput {
   email: string
@@ -28,7 +27,9 @@ export function useSignIn() {
       // Better Auth's client follows { redirect: true, url } on its own
       return { leaving: Boolean(data?.redirect && data.url) }
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: sessionQueryOptions.queryKey }),
+    // Drop everything cached for whoever was signed in before (their role and
+    // permissions, and any lists), not just the session: another admin may
+    // be signing in on this tab after a session expired
+    onSuccess: () => queryClient.removeQueries(),
   })
 }

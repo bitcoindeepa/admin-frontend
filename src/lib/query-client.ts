@@ -4,15 +4,21 @@ import { ApiError } from "@/lib/api"
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    // Session expired or revoked (401), or no longer an admin (403): start
-    // over at the login page
-    onError: (error) => {
-      if (
-        error instanceof ApiError &&
-        (error.status === 401 || error.status === 403)
-      ) {
+    onError: (error, query) => {
+      if (!(error instanceof ApiError)) return
+      // Session expired or revoked: start over at the login page
+      if (error.status === 401) {
         const here = window.location.pathname + window.location.search
         window.location.assign(`/login?redirect=${encodeURIComponent(here)}`)
+        return
+      }
+      // 403 is usually "your role can't see this" (RBAC), shown where it
+      // happened. Sending it to /login would loop: the session is valid, so
+      // /login sends the admin straight back. The role may have changed, so
+      // reload it; the route guards handle an admin who isn't one any more.
+      // Not for the auth queries themselves, or a 403 there would refetch forever.
+      if (error.status === 403 && query.queryKey[0] !== "auth") {
+        void queryClient.invalidateQueries({ queryKey: ["auth", "me"] })
       }
     },
   }),

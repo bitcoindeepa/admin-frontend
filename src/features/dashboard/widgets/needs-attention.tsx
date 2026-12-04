@@ -3,6 +3,7 @@ import { CheckCircle2Icon, ChevronRightIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { Skeleton } from "@/components/ui/skeleton"
+import { usePermissions } from "@/features/auth"
 import { usePendingBankReviewCount } from "@/features/bank-reviews"
 import { settlementReviewsQueryOptions } from "@/features/settlement-reviews"
 import { formatLkr, formatNumber } from "@/lib/format"
@@ -25,11 +26,22 @@ interface Item {
  * bank accounts to verify and paid-but-unsent payments. Empty queues are left out.
  */
 export function NeedsAttentionWidget() {
-  const reviews = useQuery(settlementReviewsQueryOptions())
-  const bank = usePendingBankReviewCount()
+  // Only the queues this admin's role can see (the API refuses the others)
+  const { can } = usePermissions()
+  const canReviews = can("settlement_review")
+  const canBank = can("bank_review")
+  const reviews = useQuery({
+    ...settlementReviewsQueryOptions(),
+    enabled: canReviews,
+  })
+  const bank = usePendingBankReviewCount({ enabled: canBank })
   const summary = useAnalyticsSummary()
 
-  if (reviews.isPending || bank.isPending || summary.isPending) {
+  if (
+    (canReviews && reviews.isPending) ||
+    (canBank && bank.isPending) ||
+    summary.isPending
+  ) {
     return (
       <div className="space-y-2">
         {Array.from({ length: 3 }, (_, i) => (

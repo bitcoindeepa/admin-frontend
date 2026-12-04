@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router"
+import { createBrowserRouter, type RouteObject } from "react-router"
 
 import { AdminsPage } from "@/features/admins"
 import { AuditLogPage } from "@/features/audit-log"
@@ -22,6 +22,10 @@ import { LoadingScreen } from "./loading-screen"
 import { NoAccessPage } from "./no-access-page"
 import { NotFoundPage } from "./not-found-page"
 import { RootLayout } from "./layouts/root-layout"
+import { RouteError } from "./route-error"
+
+const withErrorBoundary = (routes: RouteObject[]): RouteObject[] =>
+  routes.map((route) => ({ ErrorBoundary: RouteError, ...route }))
 
 export const router = createBrowserRouter([
   {
@@ -35,7 +39,9 @@ export const router = createBrowserRouter([
         path: "/",
         loader: requireAdmin,
         Component: AppLayout,
-        children: [
+        ErrorBoundary: RouteError,
+        // A failing page loader shows a retryable error inside the layout
+        children: withErrorBoundary([
           { index: true, loader: redirectToDefault },
           {
             path: "dashboard",
@@ -80,7 +86,7 @@ export const router = createBrowserRouter([
           },
           { path: "no-access", Component: NoAccessPage },
           { path: "*", Component: NotFoundPage },
-        ],
+        ]),
       },
     ],
   },
