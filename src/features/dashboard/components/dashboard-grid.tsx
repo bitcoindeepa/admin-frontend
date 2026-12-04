@@ -158,7 +158,7 @@ export function DashboardGrid({
       }}
     >
       <SortableContext items={order} strategy={rectSortingStrategy}>
-        <div className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
           {order.map((id, index) => (
             <SortableWidget
               key={id}
