@@ -18,6 +18,8 @@ export function DashboardPage() {
   const layout = useDashboardLayout()
   const [editing, setEditing] = useState(false)
   const [libraryOpen, setLibraryOpen] = useState(false)
+  // Remounts the widgets' error boundaries, so Refresh retries a failed one
+  const [refreshCount, setRefreshCount] = useState(0)
 
   const openLibrary = () => {
     setEditing(true)
@@ -36,9 +38,10 @@ export function DashboardPage() {
           layout={layout}
           editing={editing}
           onCustomize={() => setEditing(true)}
-          onRefresh={() =>
+          onRefresh={() => {
+            setRefreshCount((n) => n + 1)
             void queryClient.invalidateQueries({ queryKey: ["admin"] })
-          }
+          }}
           refreshing={fetching}
         />
       </PageHeader>
@@ -62,7 +65,11 @@ export function DashboardPage() {
           </div>
         </div>
       ) : (
-        <DashboardGrid layout={layout} editing={editing} />
+        <DashboardGrid
+          layout={layout}
+          editing={editing}
+          resetKey={refreshCount}
+        />
       )}
 
       {editing && (
