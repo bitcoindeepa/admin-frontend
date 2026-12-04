@@ -1,29 +1,50 @@
+import { useQueries } from "@tanstack/react-query"
+
 import { Skeleton } from "@/components/ui/skeleton"
-import { describeEntry, useAuditLog } from "@/features/audit-log"
+import {
+  AUDIT_ACTIONS,
+  describeEntry,
+  getAuditLog,
+  type AuditEntry,
+} from "@/features/audit-log"
 import { formatDateTime } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const SHOWN = 8
 
+/** Everything but page views (READ): every dashboard visit writes several */
+const ACTIONS = AUDIT_ACTIONS.filter((action) => action !== "READ")
+
 /**
- * Latest changes, sign-ins and consents from the audit log. Page views
- * (READ) are left out: every dashboard visit writes several.
+ * Latest changes, sign-ins and consents from the audit log. The API filters
+ * by one action at a time, so this asks for the latest few of each and merges
+ * them: filtering READs out of the newest rows here would leave nothing.
  */
 export function AdminActivityWidget() {
-  const { data, isPending, isError, error } = useAuditLog({ pageSize: 50 })
+  const { entries, isPending, error } = useQueries({
+    queries: ACTIONS.map((action) => ({
+      queryKey: ["admin", "audit-log", { action, pageSize: 10 }],
+      queryFn: () => getAuditLog({ action, pageSize: 10 }),
+    })),
+    combine: (results) => ({
+      entries: results
+        .flatMap((r) => r.data?.items ?? [])
+        .sort((a: AuditEntry, b: AuditEntry) =>
+          b.createdAt.localeCompare(a.createdAt)
+        )
+        .slice(0, SHOWN),
+      isPending: results.some((r) => r.isPending),
+      error: results.find((r) => r.error)?.error ?? null,
+    }),
+  })
 
   if (isPending) return <Skeleton className="h-48 w-full" />
-  if (isError)
-    return <p className="text-sm text-destructive">{error.message}</p>
-
-  const entries = data.items
-    .filter((entry) => entry.action !== "READ")
-    .slice(0, SHOWN)
+  if (error) return <p className="text-sm text-destructive">{error.message}</p>
 
   if (entries.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
-        No changes or sign-ins among the latest entries
+        No changes or sign-ins yet
       </p>
     )
   }

@@ -4,6 +4,7 @@ import {
   BadgeCheckIcon,
   BanknoteIcon,
   BitcoinIcon,
+  ChartScatterIcon,
   ChartAreaIcon,
   ChartColumnIcon,
   ChartBarStackedIcon,
@@ -24,6 +25,7 @@ import type { WidgetId, WidgetSpan } from "../layout/layout"
 import { ActivePlansWidget } from "./active-plans"
 import { AdminActivityWidget } from "./admin-activity"
 import { BtcPriceWidget } from "./btc-price"
+import { BuyersVsPriceWidget } from "./buyers-vs-price"
 import { CollectedChartWidget } from "./collected-chart"
 import {
   BitcoinKpi,
@@ -138,7 +140,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
   },
   "system-health": {
     title: "System health",
-    description: "API, database, Redis, memory and disk",
+    description: "API, database and Redis",
     icon: ActivityIcon,
     defaultSpan: 4,
     Component: SystemHealthWidget,
@@ -150,6 +152,13 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     defaultSpan: 8,
     link: { to: "/transactions", label: "View all" },
     Component: RecentTransactionsWidget,
+  },
+  "buyers-vs-price": {
+    title: "Buyers vs price",
+    description: "Who bought, and at what price, over the BTC/LKR line",
+    icon: ChartScatterIcon,
+    defaultSpan: 12,
+    Component: BuyersVsPriceWidget,
   },
   "admin-activity": {
     title: "Admin activity",
