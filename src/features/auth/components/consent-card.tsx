@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation } from "@tanstack/react-query"
 import { CheckIcon, DatabaseIcon, ShieldCheckIcon } from "lucide-react"
 
 import { Logo } from "@/components/logo"
@@ -14,12 +14,9 @@ import {
 import { FieldError } from "@/components/ui/field"
 import { Skeleton } from "@/components/ui/skeleton"
 
-import {
-  answerConsent,
-  oauthClientQueryOptions,
-  SCOPE_LABELS,
-} from "../api/oauth"
+import { useOAuthClient } from "../hooks/use-oauth-client"
 import { useSession } from "../hooks/use-session"
+import { answerConsent, SCOPE_LABELS } from "../api/oauth"
 
 /**
  * Asks the signed-in admin whether an MCP client (Claude) may use the
@@ -33,10 +30,7 @@ export function ConsentCard({ search }: { search: string }) {
   const resource = params.getAll("resource")[0]
 
   const session = useSession()
-  const client = useQuery({
-    ...oauthClientQueryOptions(clientId),
-    enabled: !!clientId,
-  })
+  const client = useOAuthClient(clientId || null)
   const answer = useMutation({ mutationFn: answerConsent })
   const leaving = answer.isSuccess
   const busy = answer.isPending || leaving

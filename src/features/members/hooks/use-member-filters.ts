@@ -8,7 +8,7 @@ import {
 
 import { PAGE_SIZES } from "@/components/data-table"
 
-import { KYC_STATUSES, SUBSCRIPTION_FILTERS } from "../api/members"
+import { KYC_STATUSES, SUBSCRIPTION_FILTERS } from "../types"
 
 const filterParsers = {
   page: parseAsInteger.withDefault(1),
@@ -16,6 +16,8 @@ const filterParsers = {
   kyc: parseAsStringLiteral(KYC_STATUSES),
   subscription: parseAsStringLiteral(SUBSCRIPTION_FILTERS),
   q: parseAsString,
+  /** Member open in the details sheet */
+  member: parseAsString,
 }
 
 /**

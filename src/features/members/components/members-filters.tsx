@@ -10,13 +10,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-import {
-  KYC_STATUSES,
-  type KycStatus,
-  type SubscriptionFilter,
-} from "../api/members"
+import { KYC_STATUSES, type KycStatus, type SubscriptionFilter } from "../types"
 import { useMemberFilters } from "../hooks/use-member-filters"
-import { kycLabel } from "./members-columns"
+import { kycLabel } from "./kyc-badge"
 
 const ALL = "all"
 const kycItems: Record<string, string> = {

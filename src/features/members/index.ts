@@ -1,1 +1,5 @@
+export { KycBadge } from "./components/kyc-badge"
 export { MembersPage } from "./pages/members-page"
+export { type KycStatus } from "./types"
+export { kycLabel } from "./components/kyc-badge"
+export { useKycBreakdown } from "./hooks/use-kyc-breakdown"

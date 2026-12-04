@@ -1,5 +1,3 @@
-import { queryOptions } from "@tanstack/react-query"
-
 import { authClient } from "./auth-client"
 
 export interface OAuthClientInfo {
@@ -10,18 +8,15 @@ export interface OAuthClientInfo {
 }
 
 /** Public details (name, logo) of the OAuth client asking for access. */
-export const oauthClientQueryOptions = (clientId: string) =>
-  queryOptions({
-    queryKey: ["auth", "oauth-client", clientId],
-    queryFn: async (): Promise<OAuthClientInfo> => {
-      const { data, error } = await authClient.oauth2.publicClient({
-        query: { client_id: clientId },
-      })
-      if (error) throw new Error(error.message ?? "Unknown application")
-      return data as OAuthClientInfo
-    },
-    retry: false,
+export async function getOAuthClient(
+  clientId: string
+): Promise<OAuthClientInfo> {
+  const { data, error } = await authClient.oauth2.publicClient({
+    query: { client_id: clientId },
   })
+  if (error) throw new Error(error.message ?? "Unknown application")
+  return data as OAuthClientInfo
+}
 
 /**
  * Answers the consent request this page was opened with. The OAuth client

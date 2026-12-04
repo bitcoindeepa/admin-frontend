@@ -16,7 +16,7 @@ import {
   TRANSACTION_STATUSES,
   type TransactionKind,
   type TransactionStatus,
-} from "../api/transactions"
+} from "../types"
 import { useTransactionFilters } from "../hooks/use-transaction-filters"
 
 const ALL = "all"
