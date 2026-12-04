@@ -13,9 +13,6 @@ interface HealthResponse {
 const checkLabels: Record<string, string> = {
   database: "Database",
   redis: "Redis",
-  memory_heap: "Memory (heap)",
-  memory_rss: "Memory (RSS)",
-  storage: "Disk",
 }
 
 /**

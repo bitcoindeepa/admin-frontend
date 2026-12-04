@@ -19,10 +19,27 @@ import { WIDGETS } from "../widgets/registry"
 
 const STORAGE_PREFIX = "bd-admin:dashboard-layout:v1"
 
+const isPresetId = (value: unknown): value is PresetId =>
+  PRESET_IDS.includes(value as PresetId)
+
+/** The preset a layout is exactly, if any */
+const presetOf = (layout: DashboardLayout) =>
+  PRESET_IDS.find((id) => sameLayout(layout, PRESETS[id].layout)) ?? null
+
 function readSaved(key: string): DashboardLayout | null {
   try {
     const raw = window.localStorage.getItem(key)
-    return raw ? parseLayout(JSON.parse(raw)) : null
+    if (!raw) return null
+    const saved: unknown = JSON.parse(raw)
+    // A preset is saved by name, so it picks up widgets added to it later
+    if (
+      saved &&
+      typeof saved === "object" &&
+      isPresetId((saved as { preset?: unknown }).preset)
+    ) {
+      return cloneLayout(PRESETS[(saved as { preset: PresetId }).preset].layout)
+    }
+    return parseLayout(saved)
   } catch {
     // Private mode, quota, bad JSON: fall back to the default layout
     return null
@@ -31,8 +48,13 @@ function readSaved(key: string): DashboardLayout | null {
 
 function writeSaved(key: string, layout: DashboardLayout | null) {
   try {
-    if (layout) window.localStorage.setItem(key, JSON.stringify(layout))
-    else window.localStorage.removeItem(key)
+    if (layout) {
+      const preset = presetOf(layout)
+      window.localStorage.setItem(
+        key,
+        JSON.stringify(preset ? { preset } : layout)
+      )
+    } else window.localStorage.removeItem(key)
   } catch {
     // Not saved; the layout still works for this visit
   }
@@ -40,7 +62,9 @@ function writeSaved(key: string, layout: DashboardLayout | null) {
 
 /**
  * The signed-in admin's dashboard layout, saved in this browser per admin.
- * Starts from the Overview preset; any change is saved straight away.
+ * Starts from the Overview preset; any change is saved straight away. A
+ * layout that is exactly a preset is saved as the preset's name, so it keeps
+ * following that preset when widgets are added to it.
  */
 export function useDashboardLayout() {
   const { data: session } = useSession()
@@ -73,8 +97,7 @@ export function useDashboardLayout() {
 
   /** The preset this layout matches exactly, or null once it's been changed */
   const activePreset = useMemo<PresetId | null>(
-    () =>
-      PRESET_IDS.find((id) => sameLayout(layout, PRESETS[id].layout)) ?? null,
+    () => presetOf(layout),
     [layout]
   )
 

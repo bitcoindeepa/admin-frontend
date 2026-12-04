@@ -131,7 +131,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
   },
   "system-health": {
     title: "System health",
-    description: "API, database, Redis, memory and disk",
+    description: "API, database and Redis",
     icon: ActivityIcon,
     defaultSpan: 4,
     Component: SystemHealthWidget,

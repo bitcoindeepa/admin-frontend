@@ -89,8 +89,11 @@ export function WidgetCard({
   widget,
   dragHandle,
   edit,
+  resetKey,
 }: {
   widget: WidgetDefinition
+  /** Changes on Refresh: a widget that failed gets another try */
+  resetKey?: number
   /** Drag handle, shown at the top left while customizing */
   dragHandle?: ReactNode
   /** Set while customizing */
@@ -154,7 +157,7 @@ export function WidgetCard({
         )}
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
-        <WidgetErrorBoundary>
+        <WidgetErrorBoundary key={resetKey}>
           <Content />
         </WidgetErrorBoundary>
       </CardContent>
