@@ -6,6 +6,7 @@ import { BankReviewsPage } from "@/features/bank-reviews"
 import { DashboardPage } from "@/features/dashboard"
 import { MembersPage } from "@/features/members"
 import { SettlementReviewsPage } from "@/features/settlement-reviews"
+import { SellsPage } from "@/features/sells"
 import { TransactionsPage } from "@/features/transactions"
 import {
   ConsentPage,
@@ -45,6 +46,12 @@ export const router = createBrowserRouter([
             path: "transactions",
             loader: requireFeature("transaction"),
             Component: TransactionsPage,
+          },
+          {
+            // Sales have no RBAC feature of their own yet: same as transactions
+            path: "sells",
+            loader: requireFeature("transaction"),
+            Component: SellsPage,
           },
           {
             path: "members",
