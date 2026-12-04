@@ -47,6 +47,7 @@ function SortableWidget({
   count,
   editing,
   layout,
+  resetKey,
 }: {
   id: WidgetId
   span: WidgetSpan
@@ -54,6 +55,7 @@ function SortableWidget({
   count: number
   editing: boolean
   layout: DashboardLayoutApi
+  resetKey: number
 }) {
   const {
     attributes,
@@ -82,6 +84,7 @@ function SortableWidget({
     >
       <WidgetCard
         widget={WIDGETS[id]}
+        resetKey={resetKey}
         dragHandle={
           editing && (
             <button
@@ -125,9 +128,12 @@ function SortableWidget({
 export function DashboardGrid({
   layout,
   editing,
+  resetKey,
 }: {
   layout: DashboardLayoutApi
   editing: boolean
+  /** Bumped by Refresh, so failed widgets try again */
+  resetKey: number
 }) {
   const sensors = useSensors(
     // A few pixels before a drag starts, so clicks on the handle still work
@@ -158,7 +164,7 @@ export function DashboardGrid({
       }}
     >
       <SortableContext items={order} strategy={rectSortingStrategy}>
-        <div className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
           {order.map((id, index) => (
             <SortableWidget
               key={id}
@@ -168,6 +174,7 @@ export function DashboardGrid({
               count={order.length}
               editing={editing}
               layout={layout}
+              resetKey={resetKey}
             />
           ))}
         </div>
