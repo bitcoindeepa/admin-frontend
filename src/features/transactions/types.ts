@@ -22,7 +22,14 @@ export interface Transaction {
   grossLkr: number | null
   netLkr: number | null
   satoshis: number | null
-  user: { id: string; name: string } | null
+  user: {
+    id: string
+    name: string
+    /** Telegram username at the last login */
+    tgUsername: string | null
+    /** Bitcoin Deepa @username */
+    username: string | null
+  } | null
   packageName: string | null
 }
 

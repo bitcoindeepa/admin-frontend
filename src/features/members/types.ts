@@ -18,6 +18,10 @@ export type SubscriptionFilter = (typeof SUBSCRIPTION_FILTERS)[number]
 export interface Member {
   id: string
   name: string
+  /** Telegram username at the last login */
+  tgUsername: string | null
+  /** Bitcoin Deepa @username */
+  username: string | null
   email: string | null
   phone: string | null
   city: string | null

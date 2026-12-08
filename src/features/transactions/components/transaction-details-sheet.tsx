@@ -16,6 +16,7 @@ import { formatDateTime, formatLkr, formatNumber } from "@/lib/format"
 import type { Transaction } from "../types"
 
 import { TransactionStatusBadge } from "./transaction-status-badge"
+import { handle } from "@/components/member-label"
 
 const lkr = (value: number | null) => (value === null ? "—" : formatLkr(value))
 
@@ -71,6 +72,12 @@ export function TransactionDetailsSheet({
               </DetailSection>
               <DetailSection title="Member">
                 <DetailRow label="Name">{tx.user?.name ?? "—"}</DetailRow>
+                <DetailRow label="Telegram">
+                  {handle(tx.user?.tgUsername)}
+                </DetailRow>
+                <DetailRow label="App user">
+                  {handle(tx.user?.username)}
+                </DetailRow>
                 <DetailRow label="Telegram ID">{tx.user?.id ?? "—"}</DetailRow>
               </DetailSection>
             </div>

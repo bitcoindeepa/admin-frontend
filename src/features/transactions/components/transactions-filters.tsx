@@ -47,7 +47,7 @@ export function TransactionsFilters() {
         onChange={(q) =>
           void setFilters({ q, page: null }, { history: "replace" })
         }
-        placeholder="Payment ID, member ID or name"
+        placeholder="Payment ID, member ID, name or @username"
         label="Search transactions"
       />
       <Select

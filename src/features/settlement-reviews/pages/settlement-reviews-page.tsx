@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import {
+  AlertTriangleIcon,
   BanIcon,
   CheckCircle2Icon,
   HourglassIcon,
@@ -9,6 +10,7 @@ import {
 } from "lucide-react"
 import { Link } from "react-router"
 
+import { memberHandles } from "@/components/member-label"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -54,7 +56,9 @@ function Member({ member }: { member: ReviewMember | null }) {
       className="flex flex-col hover:underline"
     >
       <span>{member.name}</span>
-      <span className="text-xs text-muted-foreground">#UID{member.id}</span>
+      <span className="text-xs text-muted-foreground">
+        {memberHandles(member)}
+      </span>
     </Link>
   )
 }
@@ -429,6 +433,55 @@ export function SettlementReviewsPage() {
           </TableRow>
         )}
       />
+
+      {data.refundsAwaitingApproval && (
+        <Section
+          title="Refunds waiting for approval"
+          description={`The payout failed, so the member's sats are being returned, but the refund is above the bot's approval threshold and nothing moves until a human approves it. Approve the bot transaction in Telegram; the sale then finishes the refund by itself. Flagged after ${data.refundsAwaitingApproval.overdueAfterHours} hours.`}
+          queue={data.refundsAwaitingApproval}
+          empty="No refunds waiting for approval"
+          head={[
+            "Order",
+            "Member",
+            "Amount",
+            "Bot transaction",
+            "Waiting since",
+          ]}
+          row={(item) => (
+            <TableRow key={item.orderId}>
+              <TableCell className="font-mono text-xs">
+                {item.orderId}
+                {item.failureReason && (
+                  <span className="block max-w-xs font-sans whitespace-normal text-muted-foreground">
+                    {item.failureReason}
+                  </span>
+                )}
+              </TableCell>
+              <TableCell>
+                <Member member={item.member} />
+              </TableCell>
+              <TableCell>
+                {sats(item.satoshis)}
+                <span className="block text-xs text-muted-foreground">
+                  {lkr(item.amountLkr)}
+                </span>
+              </TableCell>
+              <TableCell className="font-mono text-xs">
+                {item.botTransactionId}
+              </TableCell>
+              <TableCell>
+                {when(item.waitingSince)}
+                {item.overdue && (
+                  <Badge variant="destructive" className="mt-1 flex w-fit">
+                    <AlertTriangleIcon />
+                    Over {data.refundsAwaitingApproval?.overdueAfterHours}h
+                  </Badge>
+                )}
+              </TableCell>
+            </TableRow>
+          )}
+        />
+      )}
 
       <ConfirmActionSheet pending={pending} onClose={() => setPending(null)} />
     </div>

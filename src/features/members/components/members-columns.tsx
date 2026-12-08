@@ -4,6 +4,7 @@ import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
+import { MemberLabel } from "@/components/member-label"
 import { formatLkr, formatNumber } from "@/lib/format"
 
 import type { Member } from "../types"
@@ -16,14 +17,7 @@ const column = createColumnHelper<DataTableFeatures, Member>()
 const columns = column.columns([
   column.accessor("name", {
     header: "Member",
-    cell: (info) => (
-      <div className="flex flex-col">
-        <span>{info.getValue() || "—"}</span>
-        <span className="text-xs text-muted-foreground">
-          {info.row.original.id}
-        </span>
-      </div>
-    ),
+    cell: (info) => <MemberLabel member={info.row.original} />,
   }),
   column.accessor("email", {
     header: "Contact",
