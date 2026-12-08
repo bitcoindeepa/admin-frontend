@@ -11,6 +11,7 @@ import {
 import { Link } from "react-router"
 
 import { memberHandles } from "@/components/member-label"
+import { MemberName } from "@/components/member-name"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -55,10 +56,10 @@ function Member({ member }: { member: ReviewMember | null }) {
       to={`/members?q=${encodeURIComponent(member.id)}`}
       className="flex flex-col hover:underline"
     >
-      <span>{member.name}</span>
-      <span className="text-xs text-muted-foreground">
+      <MemberName>{member.name}</MemberName>
+      <MemberName className="text-xs text-muted-foreground">
         {memberHandles(member)}
-      </span>
+      </MemberName>
     </Link>
   )
 }
@@ -226,7 +227,12 @@ export function SettlementReviewsPage() {
                             : undefined,
                         details: [
                           ["Payment", item.paymentId],
-                          ["Member", item.member?.name ?? "Unknown"],
+                          [
+                            "Member",
+                            <MemberName>
+                              {item.member?.name ?? "Unknown"}
+                            </MemberName>,
+                          ],
                           ["Sats", sats(item.satoshis)],
                           ["Last failure", item.failure ?? "—"],
                         ],
@@ -284,7 +290,12 @@ export function SettlementReviewsPage() {
                           "Settlement will pay this buy's sats. If it should be refunded instead, refund it in PayHere and use Refunded in PayHere.",
                         details: [
                           ["Payment", item.paymentId],
-                          ["Member", item.member?.name ?? "Unknown"],
+                          [
+                            "Member",
+                            <MemberName>
+                              {item.member?.name ?? "Unknown"}
+                            </MemberName>,
+                          ],
                           ["Amount", lkr(item.grossLkr)],
                           ["Held because", item.holdReason],
                         ],
@@ -310,7 +321,12 @@ export function SettlementReviewsPage() {
                           "Only once the refund shows in the PayHere portal. Records that this buy was refunded: it is never settled and leaves this list. Nothing is sent to PayHere.",
                         details: [
                           ["Payment", item.paymentId],
-                          ["Member", item.member?.name ?? "Unknown"],
+                          [
+                            "Member",
+                            <MemberName>
+                              {item.member?.name ?? "Unknown"}
+                            </MemberName>,
+                          ],
                           ["Amount", lkr(item.grossLkr)],
                           ["Held because", item.holdReason],
                         ],
@@ -342,7 +358,10 @@ export function SettlementReviewsPage() {
               : "Duplicate checkout"
           const details: [string, React.ReactNode][] = [
             ["Plan", item.subscriptionId],
-            ["Member", item.member?.name ?? "Unknown"],
+            [
+              "Member",
+              <MemberName>{item.member?.name ?? "Unknown"}</MemberName>,
+            ],
             ["Why it ended", why],
           ]
           return (
