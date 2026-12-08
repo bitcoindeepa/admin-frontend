@@ -104,6 +104,11 @@ export interface LiquidityPlan {
   owedSats: number
   owedCount: number
   owedLkr: string | null
+  /** Settlement stopped (attempts used up): not in owedSats, needs a person */
+  stoppedSats?: number
+  stoppedCount?: number
+  /** Owed payments with no price yet: not in owedSats */
+  unpricedCount?: number
   lowDays: number
   targetDays: number
   lowThresholdSats: number

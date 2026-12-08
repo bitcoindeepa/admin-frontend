@@ -61,6 +61,7 @@ export function LiquidityWidget() {
       <p className="mt-auto text-xs text-muted-foreground">
         Updated{" "}
         {new Date(dataUpdatedAt).toLocaleTimeString("en-GB", {
+          timeZone: "Asia/Colombo",
           hour: "2-digit",
           minute: "2-digit",
         })}
@@ -152,7 +153,7 @@ function DcaWallet({
                     {sats(plan.avgDailyOutflowSats)}
                   </dd>
                   <dd className="text-xs text-muted-foreground">
-                    {plan.lookbackDays}-day average
+                    {plan.lookbackDays}-day average, by payment date
                   </dd>
                 </div>
                 <div>
@@ -167,11 +168,33 @@ function DcaWallet({
                   </dd>
                 </div>
               </dl>
+              <PlanNotes plan={plan} />
             </>
           )}
         </>
       )}
     </section>
+  )
+}
+
+/** Payments left out of "owed now", so nobody misses them */
+function PlanNotes({ plan }: { plan: LiquidityPlan }) {
+  const notes: string[] = []
+  if (plan.stoppedCount)
+    notes.push(
+      `${plan.stoppedCount} stopped settlement${plan.stoppedCount === 1 ? "" : "s"} (${sats(plan.stoppedSats ?? 0)}) not counted: sent only after a retry on Settlement reviews`
+    )
+  if (plan.unpricedCount)
+    notes.push(
+      `${plan.unpricedCount} paid buy${plan.unpricedCount === 1 ? "" : "s"} waiting for a price, not counted yet`
+    )
+  if (notes.length === 0) return null
+  return (
+    <ul className="space-y-1 text-xs text-muted-foreground">
+      {notes.map((note) => (
+        <li key={note}>{note}</li>
+      ))}
+    </ul>
   )
 }
 
