@@ -49,6 +49,16 @@ export function NeedsAttentionWidget() {
       to: "/settlement-reviews",
       urgent: true,
     },
+    r?.refundsAwaitingApproval && {
+      key: "refunds",
+      count: r.refundsAwaitingApproval.total,
+      label: "Refunds waiting for approval",
+      hint: r.refundsAwaitingApproval.overdue
+        ? `${formatNumber(r.refundsAwaitingApproval.overdue)} over ${r.refundsAwaitingApproval.overdueAfterHours}h, approve in the bot`
+        : "Approve in the bot",
+      to: "/settlement-reviews",
+      urgent: true,
+    },
     r && {
       key: "stopped",
       count: r.stoppedSettlements.total,

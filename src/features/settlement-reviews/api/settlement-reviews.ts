@@ -9,7 +9,10 @@ import { apiFetch, apiPost } from "@/lib/api"
 export interface ReviewMember {
   id: string
   name: string
+  /** Telegram username at the last login */
   tgUsername: string | null
+  /** Bitcoin Deepa @username (older backends don't send it) */
+  username?: string | null
 }
 
 export interface StoppedSettlement {
@@ -45,6 +48,21 @@ export interface SaleInReview {
   updatedAt: string
 }
 
+export interface RefundAwaitingApproval {
+  orderId: string
+  member: ReviewMember | null
+  satoshis: number | null
+  amountLkr: number | null
+  /** The bot transaction to approve in Telegram */
+  botTransactionId: string
+  /** Why the payout failed */
+  failureReason: string | null
+  /** When the refund started waiting */
+  waitingSince: string
+  /** Waited longer than overdueAfterHours */
+  overdue: boolean
+}
+
 export interface PlanStillBilling {
   subscriptionId: string
   member: ReviewMember | null
@@ -64,6 +82,11 @@ export interface SettlementReviews {
   stoppedSettlements: ReviewQueue<StoppedSettlement>
   heldBuys: ReviewQueue<HeldBuy>
   salesInReview: ReviewQueue<SaleInReview>
+  /** Missing from backends older than this queue */
+  refundsAwaitingApproval?: ReviewQueue<RefundAwaitingApproval> & {
+    overdue: number
+    overdueAfterHours: number
+  }
   plansStillBilling: ReviewQueue<PlanStillBilling>
 }
 

@@ -20,6 +20,7 @@ import {
 import type { Member } from "../types"
 
 import { KycBadge } from "./kyc-badge"
+import { handle } from "@/components/member-label"
 
 export function MemberDetailsSheet({
   member,
@@ -42,6 +43,12 @@ export function MemberDetailsSheet({
             </SheetHeader>
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
               <DetailSection title="Contact">
+                <DetailRow label="Telegram">
+                  {handle(member?.tgUsername)}
+                </DetailRow>
+                <DetailRow label="App user">
+                  {handle(member?.username)}
+                </DetailRow>
                 <DetailRow label="Email">{member.email ?? "—"}</DetailRow>
                 <DetailRow label="Phone">{member.phone ?? "—"}</DetailRow>
                 <DetailRow label="City">{member.city ?? "—"}</DetailRow>

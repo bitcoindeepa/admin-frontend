@@ -15,6 +15,7 @@ import { formatDateTime, formatLkr, formatNumber } from "@/lib/format"
 
 import type { Sell } from "../types"
 import { SellStatusBadge } from "./sell-status-badge"
+import { handle } from "@/components/member-label"
 
 export function SellDetailsSheet({
   sell,
@@ -80,6 +81,12 @@ export function SellDetailsSheet({
               </DetailSection>
               <DetailSection title="Member">
                 <DetailRow label="Name">{sell.user?.name ?? "—"}</DetailRow>
+                <DetailRow label="Telegram">
+                  {handle(sell.user?.tgUsername)}
+                </DetailRow>
+                <DetailRow label="App user">
+                  {handle(sell.user?.username)}
+                </DetailRow>
                 <DetailRow label="Telegram ID">
                   {sell.user?.id ?? "—"}
                 </DetailRow>

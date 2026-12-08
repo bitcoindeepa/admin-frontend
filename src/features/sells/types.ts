@@ -30,7 +30,14 @@ export interface Sell {
   amountLkr: number
   btcLkrRate: number
   failureReason: string | null
-  user: { id: string; name: string } | null
+  user: {
+    id: string
+    name: string
+    /** Telegram username at the last login */
+    tgUsername: string | null
+    /** Bitcoin Deepa @username */
+    username: string | null
+  } | null
   /** Payout account: only the last 4 digits */
   bank: { name: string; accountLast4: string } | null
 }
