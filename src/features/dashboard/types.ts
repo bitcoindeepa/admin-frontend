@@ -71,3 +71,58 @@ export interface AnalyticsPrice {
 
 export const ANALYTICS_RANGES = [7, 30, 90] as const
 export type AnalyticsRange = (typeof ANALYTICS_RANGES)[number]
+
+export type LiquidityWalletKey = "dca" | "ceyloncash_multisig"
+
+/** One of Bitcoin Deepa's own bot wallets (never a member's) */
+export interface LiquidityWallet {
+  key: LiquidityWalletKey
+  label: string
+  description: string
+  /** False when the backend has no Telegram ID for it */
+  configured: boolean
+  ok: boolean
+  error: string | null
+  /** Whole wallet, savings pots included */
+  balanceSats: number | null
+  /** What can be sent now */
+  availableSats: number | null
+  potSats: number | null
+  /** 2-dp strings; null while the price is down */
+  balanceLkr: string | null
+  availableLkr: string | null
+}
+
+export type LiquidityStatus = "ok" | "low" | "critical"
+
+/** When the DCA hot wallet needs a top-up (backend liquidity-plan.ts) */
+export interface LiquidityPlan {
+  status: LiquidityStatus
+  lookbackDays: number
+  avgDailyOutflowSats: number
+  /** SUCCESS payments still to be paid out */
+  owedSats: number
+  owedCount: number
+  owedLkr: string | null
+  /** Settlement stopped (attempts used up): not in owedSats, needs a person */
+  stoppedSats?: number
+  stoppedCount?: number
+  /** Owed payments with no price yet: not in owedSats */
+  unpricedCount?: number
+  lowDays: number
+  targetDays: number
+  lowThresholdSats: number
+  targetSats: number
+  suggestedTopUpSats: number
+  suggestedTopUpLkr: string | null
+  /** null when nothing was paid out in the lookback window */
+  daysOfCover: number | null
+}
+
+export interface LiquidityOverview {
+  checkedAt: string
+  btcLkr: number | null
+  wallets: LiquidityWallet[]
+  /** null when the DCA wallet's balance couldn't be read */
+  dca: LiquidityPlan | null
+}
