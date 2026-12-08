@@ -150,7 +150,7 @@ export function DashboardGrid({
     }
   }
 
-  const { order } = layout.layout
+  const { order } = layout
   return (
     <DndContext
       sensors={sensors}

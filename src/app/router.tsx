@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router"
+import { createBrowserRouter, type RouteObject } from "react-router"
 
 import { AdminsPage } from "@/features/admins"
 import { AuditLogPage } from "@/features/audit-log"
@@ -12,13 +12,20 @@ import {
   ConsentPage,
   LoginPage,
   redirectIfSignedIn,
+  redirectToDefault,
   requireAdmin,
+  requireFeature,
 } from "@/features/auth"
 
 import { AppLayout } from "./layouts/app-layout"
 import { LoadingScreen } from "./loading-screen"
+import { NoAccessPage } from "./no-access-page"
 import { NotFoundPage } from "./not-found-page"
 import { RootLayout } from "./layouts/root-layout"
+import { RouteError } from "./route-error"
+
+const withErrorBoundary = (routes: RouteObject[]): RouteObject[] =>
+  routes.map((route) => ({ ErrorBoundary: RouteError, ...route }))
 
 export const router = createBrowserRouter([
   {
@@ -32,18 +39,54 @@ export const router = createBrowserRouter([
         path: "/",
         loader: requireAdmin,
         Component: AppLayout,
-        children: [
-          { index: true, element: <Navigate to="/dashboard" replace /> },
-          { path: "dashboard", Component: DashboardPage },
-          { path: "transactions", Component: TransactionsPage },
-          { path: "sells", Component: SellsPage },
-          { path: "members", Component: MembersPage },
-          { path: "bank-reviews", Component: BankReviewsPage },
-          { path: "settlement-reviews", Component: SettlementReviewsPage },
-          { path: "admins", Component: AdminsPage },
-          { path: "audit-log", Component: AuditLogPage },
+        ErrorBoundary: RouteError,
+        // A failing page loader shows a retryable error inside the layout
+        children: withErrorBoundary([
+          { index: true, loader: redirectToDefault },
+          {
+            path: "dashboard",
+            loader: requireFeature("dashboard"),
+            Component: DashboardPage,
+          },
+          {
+            path: "transactions",
+            loader: requireFeature("transaction"),
+            Component: TransactionsPage,
+          },
+          {
+            // Sales have no RBAC feature of their own yet: same as transactions
+            path: "sells",
+            loader: requireFeature("transaction"),
+            Component: SellsPage,
+          },
+          {
+            path: "members",
+            loader: requireFeature("member"),
+            Component: MembersPage,
+          },
+          {
+            path: "bank-reviews",
+            loader: requireFeature("bank_review"),
+            Component: BankReviewsPage,
+          },
+          {
+            path: "settlement-reviews",
+            loader: requireFeature("settlement_review"),
+            Component: SettlementReviewsPage,
+          },
+          {
+            path: "admins",
+            loader: requireFeature("iam"),
+            Component: AdminsPage,
+          },
+          {
+            path: "audit-log",
+            loader: requireFeature("log"),
+            Component: AuditLogPage,
+          },
+          { path: "no-access", Component: NoAccessPage },
           { path: "*", Component: NotFoundPage },
-        ],
+        ]),
       },
     ],
   },

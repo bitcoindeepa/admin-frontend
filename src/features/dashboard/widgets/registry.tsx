@@ -21,6 +21,8 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
+import type { AdminFeature } from "@/features/auth"
+
 import type { WidgetId, WidgetSpan } from "../layout/layout"
 import { ActivePlansWidget } from "./active-plans"
 import { AdminActivityWidget } from "./admin-activity"
@@ -51,6 +53,11 @@ export interface WidgetDefinition {
   description: string
   icon: LucideIcon
   defaultSpan: WidgetSpan
+  /**
+   * Feature the admin's role needs to read, beyond the dashboard itself.
+   * Without it the widget is left off the dashboard and out of the library.
+   */
+  feature?: AdminFeature
   /** Header link to the full page */
   link?: { to: string; label: string }
   Component: React.ComponentType
@@ -151,6 +158,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: ReceiptTextIcon,
     defaultSpan: 8,
     link: { to: "/transactions", label: "View all" },
+    feature: "transaction",
     Component: RecentTransactionsWidget,
   },
   "buyers-vs-price": {
@@ -166,6 +174,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: ScrollTextIcon,
     defaultSpan: 12,
     link: { to: "/audit-log", label: "Audit log" },
+    feature: "log",
     Component: AdminActivityWidget,
   },
   sold: {
@@ -189,6 +198,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: ListChecksIcon,
     defaultSpan: 6,
     link: { to: "/sells", label: "View all" },
+    feature: "transaction",
     Component: RecentSellsWidget,
   },
   "btc-price": {

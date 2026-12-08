@@ -19,10 +19,14 @@ export async function apiFetch<T>(path: string): Promise<T> {
   return readJson<T>(res)
 }
 
-/** POST JSON to the backend, sending the admin session cookie. */
-export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+/** Send JSON to the backend with the admin session cookie. */
+async function apiSend<T>(
+  method: "POST" | "PATCH" | "DELETE",
+  path: string,
+  body?: unknown
+): Promise<T> {
   const res = await fetch(`${env.apiUrl}${path}`, {
-    method: "POST",
+    method,
     credentials: "include",
     headers: {
       Accept: "application/json",
@@ -32,6 +36,14 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   })
   return readJson<T>(res)
 }
+
+export const apiPost = <T>(path: string, body?: unknown) =>
+  apiSend<T>("POST", path, body)
+
+export const apiPatch = <T>(path: string, body?: unknown) =>
+  apiSend<T>("PATCH", path, body)
+
+export const apiDelete = <T>(path: string) => apiSend<T>("DELETE", path)
 
 async function readJson<T>(res: Response): Promise<T> {
   if (!res.ok) {

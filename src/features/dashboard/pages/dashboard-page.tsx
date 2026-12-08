@@ -46,7 +46,7 @@ export function DashboardPage() {
         />
       </PageHeader>
 
-      {layout.layout.order.length === 0 ? (
+      {layout.order.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
           <p className="text-sm text-muted-foreground">
             Your dashboard is empty.
