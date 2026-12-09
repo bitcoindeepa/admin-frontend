@@ -1,5 +1,6 @@
 import { DetailRow, DetailSection } from "@/components/detail-list"
 import { Skeleton } from "@/components/ui/skeleton"
+import { usePermissions } from "@/features/auth"
 import { formatBtc, formatLkr, formatNumber } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -24,15 +25,29 @@ function Signed({ value }: { value: number }) {
   )
 }
 
-/** All-time profit and profit on what they hold, at today's price */
+/** All-time profit, and profit on the sats bought here and not sold, at today's price */
 export function MemberProfitSection({ member }: { member: Member }) {
   const { soldSatoshis, receivedLkr } = member
   const supported = soldSatoshis !== undefined && receivedLkr !== undefined
-  const { data: price, isPending, isError } = useLivePrice(supported)
+  // The price endpoint is behind the dashboard permission: don't ask for it
+  // without one (a 403 there reloads the admin's role, every refetch)
+  const canSeePrice = usePermissions().can("dashboard")
+  const {
+    data: price,
+    isPending,
+    isError,
+  } = useLivePrice(supported && canSeePrice)
 
   let body: React.ReactNode
   if (!supported) {
     body = <p className="text-muted-foreground">Needs the latest backend</p>
+  } else if (!canSeePrice) {
+    body = (
+      <p className="text-muted-foreground">
+        Profit needs the live price, which your role can&apos;t see (dashboard
+        access).
+      </p>
+    )
   } else if (isPending) {
     body = (
       <>
@@ -60,10 +75,10 @@ export function MemberProfitSection({ member }: { member: Member }) {
         <DetailRow label="All time">
           <Signed value={p.allTimeLkr} />
         </DetailRow>
-        <DetailRow label="On what they hold">
+        <DetailRow label="On sats not sold">
           {p.onBalanceLkr == null ? "—" : <Signed value={p.onBalanceLkr} />}
         </DetailRow>
-        <DetailRow label="Holding">
+        <DetailRow label="Bought here, not sold">
           {formatBtc(p.heldSats)}
           <span className="block text-xs font-normal text-muted-foreground">
             worth {formatLkr(p.heldValueLkr)}
@@ -79,7 +94,8 @@ export function MemberProfitSection({ member }: { member: Member }) {
         )}
         <p className="text-xs text-muted-foreground">
           At {formatLkr(price.btcLkrRate)} per BTC, from what they bought (fees
-          included) and sold here.
+          included) and sold here. Not their wallet balance: P2P sends and
+          receives, and sales not completed yet, aren&apos;t counted.
           {p.soldMoreThanBought &&
             " They sold more sats than they bought here, so the extra counts as free."}
         </p>
