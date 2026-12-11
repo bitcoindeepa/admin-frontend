@@ -15,7 +15,7 @@ import { formatDateTime, formatLkr, formatNumber } from "@/lib/format"
 
 import type { Sell } from "../types"
 import { SellStatusBadge } from "./sell-status-badge"
-import { handle } from "@/components/member-label"
+import { handle, telegramIdOf } from "@/components/member-label"
 
 export function SellDetailsSheet({
   sell,
@@ -88,8 +88,9 @@ export function SellDetailsSheet({
                   {handle(sell.user?.username)}
                 </DetailRow>
                 <DetailRow label="Telegram ID">
-                  {sell.user?.id ?? "—"}
+                  {sell.user ? (telegramIdOf(sell.user) ?? "No Telegram") : "—"}
                 </DetailRow>
+                <DetailRow label="Member ID">{sell.user?.id ?? "—"}</DetailRow>
               </DetailSection>
             </div>
             <SheetFooter className="flex-row flex-wrap gap-2 border-t">

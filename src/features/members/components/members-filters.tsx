@@ -69,7 +69,7 @@ export function MembersFilters() {
         onChange={(q) =>
           void setFilters({ q, page: null }, { history: "replace" })
         }
-        placeholder="ID, name, @username, email or phone"
+        placeholder="Member ID, Telegram ID, name, @username, email or phone"
         label="Search members"
       />
       <FilterSelect

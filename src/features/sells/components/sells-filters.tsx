@@ -34,7 +34,7 @@ export function SellsFilters() {
         onChange={(q) =>
           void setFilters({ q, page: null }, { history: "replace" })
         }
-        placeholder="Order ID, member ID, name or @username"
+        placeholder="Order ID, member ID, Telegram ID, name or @username"
         label="Search sales"
       />
       <Select

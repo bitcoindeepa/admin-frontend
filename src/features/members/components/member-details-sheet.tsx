@@ -20,7 +20,7 @@ import {
 import type { Member } from "../types"
 
 import { KycBadge } from "./kyc-badge"
-import { handle } from "@/components/member-label"
+import { handle, telegramIdOf } from "@/components/member-label"
 
 export function MemberDetailsSheet({
   member,
@@ -39,12 +39,15 @@ export function MemberDetailsSheet({
                 {member.name || "Unnamed member"}
                 <KycBadge status={member.kycStatus} />
               </SheetTitle>
-              <SheetDescription>Telegram ID {member.id}</SheetDescription>
+              <SheetDescription>Member ID {member.id}</SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
               <DetailSection title="Contact">
                 <DetailRow label="Telegram">
                   {handle(member?.tgUsername)}
+                </DetailRow>
+                <DetailRow label="Telegram ID">
+                  {telegramIdOf(member) ?? "No Telegram"}
                 </DetailRow>
                 <DetailRow label="App user">
                   {handle(member?.username)}
