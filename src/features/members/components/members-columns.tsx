@@ -5,6 +5,7 @@ import type {
   DataTableFeatures,
 } from "@/components/data-table"
 import { MemberLabel } from "@/components/member-label"
+import { MemberName } from "@/components/member-name"
 import { StatusBadge } from "@/components/status-badge"
 import { formatLkr, formatNumber } from "@/lib/format"
 
@@ -30,11 +31,12 @@ const columns = column.columns([
   column.accessor("email", {
     header: "Contact",
     cell: (info) => (
+      // Emails and phones often carry the name: hidden with it
       <div className="flex flex-col">
-        <span>{info.getValue() ?? "—"}</span>
-        <span className="text-xs text-muted-foreground">
+        <MemberName>{info.getValue() ?? "—"}</MemberName>
+        <MemberName className="text-xs text-muted-foreground">
           {info.row.original.phone ?? ""}
-        </span>
+        </MemberName>
       </div>
     ),
   }),

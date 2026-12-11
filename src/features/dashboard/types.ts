@@ -6,6 +6,8 @@ export interface AnalyticsSummary {
     grossLkr: number
     netLkr: number
     bitcoindeepaFeesLkr: number
+    /** Fees of payments made in the last 30 days (newer backends only) */
+    bitcoindeepaFeesLkrLast30Days?: number
     satoshis: number
     grossLkrLast30Days: number
   }
@@ -22,6 +24,8 @@ export interface AnalyticsSummary {
     paidOutLkrLast30Days: number
     grossLkr: number
     feesLkr: number
+    /** Fees of sales completed in the last 30 days (newer backends only) */
+    feesLkrLast30Days?: number
     /** Sats collected by completed sales */
     satoshis: number
     /** Collecting, sats collected, payout pending, refunding */
@@ -69,8 +73,17 @@ export interface AnalyticsPrice {
   sell: { feeBasisPoints: number; bankChargeLkr: number }
 }
 
-export const ANALYTICS_RANGES = [7, 30, 90] as const
+/** Chart range: days, today included, or all time */
+export const ANALYTICS_RANGES = [7, 30, 90, "all"] as const
 export type AnalyticsRange = (typeof ANALYTICS_RANGES)[number]
+
+/** "7d", or "All" */
+export const rangeLabel = (range: AnalyticsRange) =>
+  range === "all" ? "All" : `${range}d`
+
+/** "in the last 7 days", or "since the start", for descriptions */
+export const rangeSince = (range: AnalyticsRange) =>
+  range === "all" ? "since the start" : `in the last ${range} days`
 
 export type LiquidityWalletKey = "dca" | "ceyloncash_multisig"
 

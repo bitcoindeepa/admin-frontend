@@ -41,6 +41,12 @@ export interface Member {
   satoshis: number
   /** Paid, sats not sent (yet) */
   unsettledLkr: number
+  /**
+   * Completed sales: sats sold and LKR paid out to the member. Missing on a
+   * backend from before profit was added
+   */
+  soldSatoshis?: number
+  receivedLkr?: number
 }
 
 export interface MemberPage {

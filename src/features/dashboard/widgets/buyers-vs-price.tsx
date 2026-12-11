@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Link } from "react-router"
 import {
   CartesianGrid,
   ComposedChart,
@@ -9,6 +10,7 @@ import {
   YAxis,
 } from "recharts"
 
+import { MemberName } from "@/components/member-name"
 import { Button } from "@/components/ui/button"
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -153,7 +155,7 @@ function BuyShape(props: {
   )
 }
 
-/** Hover card: a buyer's name only ever shows here, never on the chart */
+/** Hover card: who bought, how much and at what price */
 function BuyTooltip({ buy }: { buy: PlotBuy }) {
   const rows: [string, string][] = [
     ["Bought", formatLkr(buy.amount)],
@@ -166,7 +168,7 @@ function BuyTooltip({ buy }: { buy: PlotBuy }) {
     <div className="w-52 rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
       <div className="mb-1.5 flex items-center gap-2 text-sm font-medium">
         <Sprout seed={buy.avatarSeed} className="size-5" />
-        {buy.handle}
+        <MemberName className="truncate">{buy.handle}</MemberName>
       </div>
       {rows.map(([k, v]) => (
         <div
@@ -287,22 +289,23 @@ function TopBuyers({ top, total }: { top: TopBuyer[]; total: number }) {
       <div className="mb-2 text-sm font-medium">Top buyers</div>
       <ul className={cn(all && "max-h-[320px] overflow-y-auto")}>
         {rows.map((b) => (
-          // Names stay blurred until the row is hovered or focused
-          <li
-            key={b.memberId}
-            tabIndex={0}
-            className="group grid grid-cols-[28px_1fr_auto] items-center gap-x-3 border-b py-2 outline-none last:border-0 focus-visible:bg-muted/50"
-          >
-            <Sprout seed={b.avatarSeed} className="row-span-2" />
-            <span className="truncate text-sm font-medium blur-[5px] transition-[filter] select-none group-hover:blur-none group-hover:select-text group-focus-visible:blur-none">
-              {b.handle}
-            </span>
-            <span className="text-sm font-semibold tabular-nums">
-              {formatLkr(b.lkr)}
-            </span>
-            <span className="col-span-2 text-xs text-muted-foreground">
-              {b.buys} {b.buys === 1 ? "buy" : "buys"} · {formatBtc(b.sats)}
-            </span>
+          <li key={b.memberId} className="border-b last:border-0">
+            {/* Opens the member, with their profit */}
+            <Link
+              to={`/members?q=${encodeURIComponent(b.memberId)}&member=${encodeURIComponent(b.memberId)}`}
+              className="-mx-2 grid grid-cols-[28px_1fr_auto] items-center gap-x-3 rounded-md px-2 py-2 transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Sprout seed={b.avatarSeed} className="row-span-2" />
+              <MemberName className="truncate text-sm font-medium">
+                {b.handle}
+              </MemberName>
+              <span className="text-sm font-semibold tabular-nums">
+                {formatLkr(b.lkr)}
+              </span>
+              <span className="col-span-2 text-xs text-muted-foreground">
+                {b.buys} {b.buys === 1 ? "buy" : "buys"} · {formatBtc(b.sats)}
+              </span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -393,7 +396,7 @@ export function BuyersVsPriceWidget() {
             <Chart data={data} />
             <p className="mt-2 text-xs text-muted-foreground">
               Avatar size = LKR bought · Hover a buy for who and how much ·
-              Names stay hidden otherwise
+              Click a top buyer for their profit
             </p>
           </div>
           {data.top.length > 0 ? (
