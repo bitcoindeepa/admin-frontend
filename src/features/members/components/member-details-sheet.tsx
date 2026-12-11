@@ -2,6 +2,7 @@ import { ArrowRightIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { DetailRow, DetailSection } from "@/components/detail-list"
+import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -38,10 +39,32 @@ export function MemberDetailsSheet({
               <SheetTitle className="flex items-center gap-2">
                 {member.name || "Unnamed member"}
                 <KycBadge status={member.kycStatus} />
+                {member.retiredAt && (
+                  <StatusBadge tone="neutral">Retired</StatusBadge>
+                )}
               </SheetTitle>
               <SheetDescription>Member ID {member.id}</SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+              {member.retiredAt && (
+                <DetailSection title="Retired">
+                  <DetailRow label="Merged into">
+                    {member.retiredInto ? (
+                      <Link
+                        to={`/members?q=${encodeURIComponent(member.retiredInto)}&member=${encodeURIComponent(member.retiredInto)}`}
+                        className="underline underline-offset-4"
+                      >
+                        {member.retiredInto}
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </DetailRow>
+                  <DetailRow label="Retired">
+                    {formatDateTime(member.retiredAt)}
+                  </DetailRow>
+                </DetailSection>
+              )}
               <DetailSection title="Contact">
                 <DetailRow label="Telegram">
                   {handle(member?.tgUsername)}
