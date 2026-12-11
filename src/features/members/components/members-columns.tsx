@@ -5,6 +5,7 @@ import type {
   DataTableFeatures,
 } from "@/components/data-table"
 import { MemberLabel } from "@/components/member-label"
+import { StatusBadge } from "@/components/status-badge"
 import { formatLkr, formatNumber } from "@/lib/format"
 
 import type { Member } from "../types"
@@ -17,7 +18,14 @@ const column = createColumnHelper<DataTableFeatures, Member>()
 const columns = column.columns([
   column.accessor("name", {
     header: "Member",
-    cell: (info) => <MemberLabel member={info.row.original} />,
+    cell: (info) => (
+      <div className="flex items-center gap-2">
+        <MemberLabel member={info.row.original} />
+        {info.row.original.retiredAt && (
+          <StatusBadge tone="neutral">Retired</StatusBadge>
+        )}
+      </div>
+    ),
   }),
   column.accessor("email", {
     header: "Contact",

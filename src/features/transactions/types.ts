@@ -23,7 +23,10 @@ export interface Transaction {
   netLkr: number | null
   satoshis: number | null
   user: {
+    /** Member ID */
     id: string
+    /** Null when the member has no Telegram (older backends don't send it) */
+    telegramId?: string | null
     name: string
     /** Telegram username at the last login */
     tgUsername: string | null

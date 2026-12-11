@@ -118,7 +118,7 @@ export function BankReviewsPage() {
           onChange={(q) =>
             void setFilters({ q, page: null }, { history: "replace" })
           }
-          placeholder="Telegram ID, name or account number"
+          placeholder="Member ID, Telegram ID, name or account number"
           label="Search bank accounts"
         />
       </div>

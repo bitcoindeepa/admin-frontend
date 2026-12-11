@@ -16,7 +16,14 @@ export const SUBSCRIPTION_FILTERS = ["active", "none"] as const
 export type SubscriptionFilter = (typeof SUBSCRIPTION_FILTERS)[number]
 
 export interface Member {
+  /** Member ID */
   id: string
+  /** Null when the member has no Telegram (older backends don't send it) */
+  telegramId?: string | null
+  /** When the member was merged into another and can no longer sign in (older backends don't send it) */
+  retiredAt?: string | null
+  /** Member ID it was merged into */
+  retiredInto?: string | null
   name: string
   /** Telegram username at the last login */
   tgUsername: string | null
