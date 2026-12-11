@@ -87,16 +87,14 @@ export function BankReviewDetailsSheet({
                     <KycBadge status={review.kycStatus} />
                   </DetailRow>
                 </DetailSection>
-                <DetailSection title="Telegram">
+                <DetailSection title="Member">
                   <DetailRow label="Name">{review.memberName || "—"}</DetailRow>
-                  <DetailRow label="ID">
+                  <DetailRow label="Telegram ID">
                     {telegramIdOf({
                       id: review.userId,
                       telegramId: review.telegramId,
-                    }) ?? "No Telegram"}
+                    }) ?? "None"}
                   </DetailRow>
-                </DetailSection>
-                <DetailSection title="Member">
                   <DetailRow label="Member ID">{review.userId}</DetailRow>
                 </DetailSection>
                 <DetailSection title="Account">
