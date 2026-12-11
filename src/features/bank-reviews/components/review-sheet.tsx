@@ -14,6 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { telegramIdOf } from "@/components/member-label"
 import { formatDateTime } from "@/lib/format"
 import type { BankReview, BankReviewStatus } from "../types"
 
@@ -86,9 +87,15 @@ export function BankReviewDetailsSheet({
                     <KycBadge status={review.kycStatus} />
                   </DetailRow>
                 </DetailSection>
-                <DetailSection title="Telegram">
+                <DetailSection title="Member">
                   <DetailRow label="Name">{review.memberName || "—"}</DetailRow>
-                  <DetailRow label="ID">{review.userId}</DetailRow>
+                  <DetailRow label="Telegram ID">
+                    {telegramIdOf({
+                      id: review.userId,
+                      telegramId: review.telegramId,
+                    }) ?? "None"}
+                  </DetailRow>
+                  <DetailRow label="Member ID">{review.userId}</DetailRow>
                 </DetailSection>
                 <DetailSection title="Account">
                   <DetailRow label="Bank">{review.bankName}</DetailRow>
