@@ -33,7 +33,10 @@ export interface Member {
   phone: string | null
   city: string | null
   country: string | null
-  kycStatus: KycStatus
+  /** null when CeyPass couldn't be read for this member (liveUnavailable) */
+  kycStatus: KycStatus | null
+  /** CeyPass couldn't be read: contact details and KYC are missing */
+  liveUnavailable?: boolean
   joinedAt: string
   activePlan: string | null
   /** Settled payments: paid and sats sent */

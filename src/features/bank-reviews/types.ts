@@ -19,7 +19,8 @@ export interface BankReview {
   memberName: string
   /** Name Didit read from the member's ID: what the statement must match */
   verifiedName: string | null
-  kycStatus: KycStatus
+  /** null when CeyPass couldn't be read */
+  kycStatus: KycStatus | null
   accountName: string
   /** 0..1 match of accountName against verifiedName (a hint only) */
   nameMatchScore: number | null

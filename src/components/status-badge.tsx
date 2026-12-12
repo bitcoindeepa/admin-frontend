@@ -33,14 +33,20 @@ export function StatusBadge({
   tone,
   children,
   className,
+  title,
 }: {
   tone: StatusTone
   children: React.ReactNode
   className?: string
+  title?: string
 }) {
   const Icon = toneIcon[tone]
   return (
-    <Badge variant="outline" className={cn(toneClass[tone], className)}>
+    <Badge
+      variant="outline"
+      className={cn(toneClass[tone], className)}
+      title={title}
+    >
       <Icon />
       {children}
     </Badge>
