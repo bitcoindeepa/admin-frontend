@@ -2,17 +2,17 @@ import { useCallback, useSyncExternalStore } from "react"
 
 /**
  * "Hide names": blurs members' names, usernames and contact details on
- * every page (for screen sharing). Saved per browser; the header switch sets
- * it.
+ * every page (for screen sharing). On by default; the header switch turns it
+ * off, saved per browser.
  */
 const KEY = "bd-admin:hide-names"
 const listeners = new Set<() => void>()
 
 function read(): boolean {
   try {
-    return localStorage.getItem(KEY) === "1"
+    return localStorage.getItem(KEY) !== "0"
   } catch {
-    return false
+    return true
   }
 }
 
@@ -41,7 +41,7 @@ function subscribe(onChange: () => void) {
 if (typeof document !== "undefined") apply(read())
 
 export function useHideNames() {
-  const hidden = useSyncExternalStore(subscribe, read, () => false)
+  const hidden = useSyncExternalStore(subscribe, read, () => true)
   const setHidden = useCallback((next: boolean) => {
     try {
       localStorage.setItem(KEY, next ? "1" : "0")
