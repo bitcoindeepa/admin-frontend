@@ -60,6 +60,42 @@ export interface Member {
   unsettledLkr: number
 }
 
+export interface MemberWallet {
+  id: string
+  kind: "telegram" | "web"
+  /** Telegram account of a "telegram" wallet */
+  telegramId: string | null
+  label: string | null
+  /** Whether their CeyPass account links this Telegram account; null = never confirmed */
+  ceypassTelegram: "linked" | "unlinked" | null
+  createdAt: string
+  /** No longer used (its member was retired) */
+  closedAt: string | null
+}
+
+export interface MemberBankAccount {
+  id: string
+  bankName: string
+  /** Last 4 digits only */
+  accountNumber: string
+  holderName: string
+  status: string
+  rejectionReason: string | null
+  /** CeyPass's default; null for an account kept in Bitcoin Deepa */
+  isDefault: boolean | null
+  /** Sells pay out to this one */
+  payout: boolean
+}
+
+/** GET /admin/members/:id/details */
+export interface MemberDetails {
+  wallets: MemberWallet[]
+  /** null = CeyPass couldn't be read */
+  bankAccounts: MemberBankAccount[] | null
+  /** Live from CeyPass, or the accounts kept in Bitcoin Deepa (added before CeyPass) */
+  bankSource: "ceypass" | "stored"
+}
+
 export interface MemberPage {
   items: Member[]
   total: number
