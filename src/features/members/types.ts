@@ -85,6 +85,8 @@ export interface MemberBankAccount {
   isDefault: boolean | null
   /** Sells pay out to this one */
   payout: boolean
+  /** Came from CeyPass (older backends don't send it) */
+  fromCeyPass?: boolean
 }
 
 /** GET /admin/members/:id/details */
@@ -92,7 +94,7 @@ export interface MemberDetails {
   wallets: MemberWallet[]
   /** null = CeyPass couldn't be read */
   bankAccounts: MemberBankAccount[] | null
-  /** Live from CeyPass, or the accounts kept in Bitcoin Deepa (added before CeyPass) */
+  /** Live from CeyPass, or the accounts kept in Bitcoin Deepa (CeyPass can't be read for them) */
   bankSource: "ceypass" | "stored"
 }
 

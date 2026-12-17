@@ -55,6 +55,9 @@ function BankRow({ account }: { account: MemberBankAccount }) {
       <span className="block text-xs font-normal text-muted-foreground">
         {account.holderName}
         {account.isDefault ? " · CeyPass default" : ""}
+        {account.isDefault === null && account.fromCeyPass
+          ? " · from CeyPass"
+          : ""}
         {account.rejectionReason ? ` · ${account.rejectionReason}` : ""}
       </span>
     </DetailRow>
@@ -88,7 +91,7 @@ export function MemberWalletsAndBanks({ memberId }: { memberId: string }) {
         title={
           data.bankSource === "ceypass"
             ? "Bank accounts (CeyPass)"
-            : "Bank accounts (before CeyPass)"
+            : "Bank accounts (saved in Bitcoin Deepa)"
         }
       >
         {data.bankAccounts === null ? (
@@ -102,7 +105,7 @@ export function MemberWalletsAndBanks({ memberId }: { memberId: string }) {
             <BankRow key={account.id} account={account} />
           ))
         )}
-        {data.bankAccounts?.length &&
+        {data.bankAccounts?.some((a) => a.status === "VERIFIED") &&
         !data.bankAccounts.some((a) => a.payout) ? (
           <p className="text-xs text-amber-700 dark:text-amber-400">
             No payout account chosen yet: one is picked when they next sell.
