@@ -1,5 +1,12 @@
 export interface AnalyticsSummary {
-  users: { total: number; kycApproved: number; newLast30Days: number }
+  users: {
+    total: number
+    /** Stored (pre-CeyPass) KYC status: no longer updated */
+    kycApproved: number
+    /** Linked to CeyPass and fine (newer backends only) */
+    ceypassConnected?: number
+    newLast30Days: number
+  }
   subscriptions: { active: number; total: number }
   payments: {
     successful: number
@@ -44,7 +51,10 @@ export interface DailyPoint {
 }
 
 export interface AnalyticsBreakdowns {
+  /** Stored (pre-CeyPass) KYC status: no longer updated */
   kyc: { status: string; count: number }[]
+  /** Members per CeyPass status (newer backends only) */
+  ceypass?: { status: string; count: number }[]
   activePlans: {
     packageId: string | null
     name: string

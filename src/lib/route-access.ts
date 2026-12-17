@@ -53,7 +53,7 @@ export const DASHBOARD_SECTIONS: DashboardSection[] = [
     feature: "member",
   },
   {
-    title: "Bank Reviews",
+    title: "Legacy Bank Reviews",
     path: "/bank-reviews",
     icon: LandmarkIcon,
     group: "main",

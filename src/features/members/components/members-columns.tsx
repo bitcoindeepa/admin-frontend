@@ -10,6 +10,7 @@ import { formatLkr, formatNumber } from "@/lib/format"
 
 import type { Member } from "../types"
 
+import { CeyPassBadge } from "./ceypass-badge"
 import { KycBadge } from "./kyc-badge"
 
 const column = createColumnHelper<DataTableFeatures, Member>()
@@ -46,6 +47,10 @@ const columns = column.columns([
     header: "KYC",
     cell: (info) => <KycBadge status={info.getValue()} />,
     meta: { mobileRole: "aside" },
+  }),
+  column.accessor("ceypass", {
+    header: "CeyPass",
+    cell: (info) => <CeyPassBadge status={info.getValue()} />,
   }),
   column.accessor("activePlan", {
     header: "Active plan",

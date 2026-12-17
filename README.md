@@ -7,6 +7,8 @@ Admin dashboard for BitcoinDeepa DCA. Vite + React + shadcn/ui, React Router (da
 ```bash
 bun install
 cp .env.example .env   # VITE_API_URL = BitcoinDeepa-DCA-BE URL
+                       # VITE_CEYPASS_ADMIN_URL (optional) = CeyPass admin reviews, for the
+                       #   "CeyPass reviews" button on Legacy Bank Reviews; unset = no button
 bun run dev
 ```
 
@@ -37,7 +39,7 @@ The **Wallet liquidity** dashboard widget reads `GET /admin/liquidity`: Bitcoin 
 
 ## Deploying (Vercel)
 
-It's a single-page app: `vercel.json` rewrites every path to `index.html`, so a direct link or a refresh on `/members`, `/login` or `/oauth/consent` loads the app instead of Vercel's 404 (files that exist, like `/assets/*`, are still served as they are). `VITE_API_URL` is read at build time: after changing it in Vercel, redeploy.
+It's a single-page app: `vercel.json` rewrites every path to `index.html`, so a direct link or a refresh on `/members`, `/login` or `/oauth/consent` loads the app instead of Vercel's 404 (files that exist, like `/assets/*`, are still served as they are). `VITE_API_URL` and `VITE_CEYPASS_ADMIN_URL` are read at build time: after changing either in Vercel, redeploy.
 
 ## Releasing
 

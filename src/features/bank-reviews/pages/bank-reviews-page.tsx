@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { LandmarkIcon } from "lucide-react"
+import { ExternalLinkIcon, LandmarkIcon } from "lucide-react"
 
 import {
   DataTable,
@@ -12,6 +12,8 @@ import {
 import { BankReviewDetailsSheet } from "../components/review-sheet"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { env } from "@/lib/env"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -81,18 +83,32 @@ export function BankReviewsPage() {
     <div className="space-y-6">
       <PageHeader
         icon={LandmarkIcon}
-        title="Bank Reviews"
+        title="Legacy Bank Reviews"
         description={
-          pending?.pending
-            ? `${pending.pending} bank account${pending.pending === 1 ? "" : "s"} waiting for review`
-            : "Check members' bank statements before payouts"
+          (pending?.pending
+            ? `${pending.pending} bank account${pending.pending === 1 ? "" : "s"} waiting for review. `
+            : "") +
+          "Only accounts added before CeyPass: new ones are reviewed in CeyPass admin."
         }
         onRefresh={() => {
           void refetch()
           void refetchPending()
         }}
         refreshing={isRefetching}
-      />
+      >
+        {env.ceypassAdminUrl && (
+          <Button
+            variant="outline"
+            nativeButton={false}
+            render={
+              <a href={env.ceypassAdminUrl} target="_blank" rel="noreferrer" />
+            }
+          >
+            CeyPass reviews
+            <ExternalLinkIcon />
+          </Button>
+        )}
+      </PageHeader>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <Tabs
           value={filters.status}

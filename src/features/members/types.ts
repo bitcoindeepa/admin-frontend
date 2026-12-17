@@ -12,6 +12,18 @@ export const KYC_STATUSES = [
 ] as const
 export type KycStatus = (typeof KYC_STATUSES)[number]
 
+/**
+ * A member's CeyPass link: connected, never connected, connected but dead
+ * (they stopped sharing or deleted their CeyPass account) or held by CeyPass
+ */
+export const CEYPASS_STATUSES = [
+  "connected",
+  "not_connected",
+  "needs_reconnect",
+  "on_hold",
+] as const
+export type CeyPassStatus = (typeof CEYPASS_STATUSES)[number]
+
 export const SUBSCRIPTION_FILTERS = ["active", "none"] as const
 export type SubscriptionFilter = (typeof SUBSCRIPTION_FILTERS)[number]
 
@@ -37,6 +49,8 @@ export interface Member {
   kycStatus: KycStatus | null
   /** CeyPass couldn't be read: contact details and KYC are missing */
   liveUnavailable?: boolean
+  /** Their CeyPass link (older backends don't send it) */
+  ceypass?: CeyPassStatus
   joinedAt: string
   activePlan: string | null
   /** Settled payments: paid and sats sent */
@@ -57,7 +71,7 @@ export interface MemberPage {
 export interface MemberFilters {
   page?: number
   pageSize?: PageSize
-  kyc?: KycStatus | null
+  ceypass?: CeyPassStatus | null
   subscription?: SubscriptionFilter | null
   q?: string | null
 }

@@ -20,6 +20,7 @@ import {
 } from "@/lib/format"
 import type { Member } from "../types"
 
+import { CeyPassBadge, ceypassHelp } from "./ceypass-badge"
 import { KycBadge } from "./kyc-badge"
 import { handle, telegramIdOf } from "@/components/member-label"
 
@@ -62,6 +63,16 @@ export function MemberDetailsSheet({
                   </DetailRow>
                   <DetailRow label="Retired">
                     {formatDateTime(member.retiredAt)}
+                  </DetailRow>
+                </DetailSection>
+              )}
+              {member.ceypass && (
+                <DetailSection title="CeyPass">
+                  <DetailRow label="Status">
+                    <CeyPassBadge status={member.ceypass} />
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {ceypassHelp[member.ceypass]}
+                    </span>
                   </DetailRow>
                 </DetailSection>
               )}

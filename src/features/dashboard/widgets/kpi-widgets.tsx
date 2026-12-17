@@ -56,7 +56,7 @@ export function MembersKpi() {
       pick={({ users }) => ({
         value: formatNumber(users.total),
         primary: `+${formatNumber(users.newLast30Days)} in the last 30 days`,
-        secondary: `${formatNumber(users.kycApproved)} KYC approved`,
+        secondary: `${formatNumber(users.ceypassConnected ?? 0)} connected to CeyPass`,
       })}
     />
   )
@@ -123,17 +123,20 @@ export function UnsettledKpi() {
   )
 }
 
-export function KycApprovedKpi() {
+export function CeyPassConnectedKpi() {
   return (
     <Kpi
-      pick={({ users }) => ({
-        value: formatNumber(users.kycApproved),
-        primary:
-          users.total > 0
-            ? `${Math.round((users.kycApproved / users.total) * 100)}% of members`
-            : undefined,
-        secondary: `${formatNumber(users.total - users.kycApproved)} not approved yet`,
-      })}
+      pick={({ users }) => {
+        const connected = users.ceypassConnected ?? 0
+        return {
+          value: formatNumber(connected),
+          primary:
+            users.total > 0
+              ? `${Math.round((connected / users.total) * 100)}% of members`
+              : undefined,
+          secondary: `${formatNumber(users.total - connected)} not connected, or blocked`,
+        }
+      }}
     />
   )
 }
