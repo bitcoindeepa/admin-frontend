@@ -35,6 +35,8 @@ function WalletRow({ wallet }: { wallet: MemberWallet }) {
         <span className="text-muted-foreground">Open</span>
       )}
       <span className="block text-xs font-normal text-muted-foreground">
+        {/* Support looks members up by Telegram ID: shown even under a label */}
+        {wallet.label ? `${walletTitle(wallet)} · ` : ""}
         {wallet.closedAt
           ? `Closed ${formatDateTime(wallet.closedAt)}`
           : `Since ${formatDateTime(wallet.createdAt)}`}
@@ -108,7 +110,7 @@ export function MemberWalletsAndBanks({ memberId }: { memberId: string }) {
         {data.bankAccounts?.some((a) => a.status === "VERIFIED") &&
         !data.bankAccounts.some((a) => a.payout) ? (
           <p className="text-xs text-amber-700 dark:text-amber-400">
-            No payout account chosen yet: one is picked when they next sell.
+            No payout account chosen yet.
           </p>
         ) : null}
       </DetailSection>
