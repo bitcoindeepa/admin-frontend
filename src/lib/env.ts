@@ -4,4 +4,6 @@ export const env = {
     /\/$/,
     ""
   ),
+  /** CeyPass admin, where bank accounts added through CeyPass are reviewed; unset = no link */
+  ceypassAdminUrl: import.meta.env.VITE_CEYPASS_ADMIN_URL?.replace(/\/$/, ""),
 }
