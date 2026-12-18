@@ -22,6 +22,7 @@ import type { Member } from "../types"
 
 import { CeyPassBadge, ceypassHelp } from "./ceypass-badge"
 import { KycBadge } from "./kyc-badge"
+import { MemberWalletsAndBanks } from "./member-wallets-banks"
 import { handle, telegramIdOf } from "@/components/member-label"
 
 export function MemberDetailsSheet({
@@ -115,6 +116,7 @@ export function MemberDetailsSheet({
                   </span>
                 </DetailRow>
               </DetailSection>
+              <MemberWalletsAndBanks memberId={member.id} />
             </div>
             <SheetFooter className="border-t">
               <Button
