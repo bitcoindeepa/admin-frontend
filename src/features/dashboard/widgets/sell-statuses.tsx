@@ -3,6 +3,7 @@ import { sellStatusLabel, type SellStatus } from "@/features/sells"
 
 import { useAnalyticsBreakdowns } from "../hooks/use-analytics"
 import { useAnalyticsRange } from "../hooks/use-analytics-range"
+import { rangeSince } from "../types"
 import { BreakdownBars } from "./breakdown-bars"
 import { WidgetError } from "./widget-error"
 
@@ -45,8 +46,8 @@ export function SellStatusesWidget() {
   if (error) return <WidgetError error={error} />
   if (isPending) return <Skeleton className="h-48 w-full" />
 
-  // The range's days, today included (like the daily charts)
-  const from = colomboDay(range - 1)
+  // The range's days, today included (like the daily charts); none for all time
+  const from = range === "all" ? null : colomboDay(range - 1)
   const byStatus = new Map(data.sellStatuses.map((s) => [s.status, s.count]))
   const rows = ORDER.filter((status) => (byStatus.get(status) ?? 0) > 0).map(
     (status) => ({
@@ -55,15 +56,20 @@ export function SellStatusesWidget() {
       count: byStatus.get(status) ?? 0,
       barClass: barClass[status],
       // Same days as the count, so the Sells page lists the same orders
-      to: `/sells?status=${status}&from=${from}`,
+      to: `/sells?status=${status}${from ? `&from=${from}` : ""}`,
     })
   )
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        Started in the last {range} days
+        {range === "all" ? "Every sale so far" : `Started ${rangeSince(range)}`}
       </p>
-      <BreakdownBars rows={rows} empty={`No sales in the last ${range} days`} />
+      <BreakdownBars
+        rows={rows}
+        empty={
+          range === "all" ? "No sales yet" : `No sales ${rangeSince(range)}`
+        }
+      />
     </div>
   )
 }

@@ -11,6 +11,7 @@ import { formatDay, formatNumber } from "@/lib/format"
 
 import { useDailyAnalytics } from "../hooks/use-analytics"
 import { useAnalyticsRange } from "../hooks/use-analytics-range"
+import { rangeSince } from "../types"
 
 const chartConfig = {
   newUsers: { label: "New members", color: "var(--chart-2)" },
@@ -32,7 +33,7 @@ export function NewMembersWidget() {
         <span className="text-2xl font-semibold text-foreground tabular-nums">
           {formatNumber(total)}
         </span>{" "}
-        joined in the last {range} days
+        joined {rangeSince(range)}
       </p>
       <ChartContainer
         config={chartConfig}

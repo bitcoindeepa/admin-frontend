@@ -34,8 +34,10 @@ export function CollectedChartWidget() {
     <div className="flex flex-1 flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         {data
-          ? `${formatLkr(total)} bought in ${formatNumber(payments)} payments${hasSales ? ` · ${formatLkr(sold)} paid out to sellers` : ""}${unsettled > 0 ? ` · ${formatLkr(unsettled)} unsettled` : ""} · last ${range} days`
-          : `Last ${range} days`}
+          ? `${formatLkr(total)} bought in ${formatNumber(payments)} payments${hasSales ? ` · ${formatLkr(sold)} paid out to sellers` : ""}${unsettled > 0 ? ` · ${formatLkr(unsettled)} unsettled` : ""} · ${range === "all" ? "all time" : `last ${range} days`}`
+          : range === "all"
+            ? "All time"
+            : `Last ${range} days`}
       </p>
       {isPending ? (
         <Skeleton className="min-h-[240px] w-full flex-1" />

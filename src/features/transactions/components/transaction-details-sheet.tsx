@@ -17,6 +17,7 @@ import type { Transaction } from "../types"
 
 import { TransactionStatusBadge } from "./transaction-status-badge"
 import { handle, telegramIdOf } from "@/components/member-label"
+import { MemberName } from "@/components/member-name"
 
 const lkr = (value: number | null) => (value === null ? "—" : formatLkr(value))
 
@@ -71,12 +72,14 @@ export function TransactionDetailsSheet({
                 </DetailRow>
               </DetailSection>
               <DetailSection title="Member">
-                <DetailRow label="Name">{tx.user?.name ?? "—"}</DetailRow>
+                <DetailRow label="Name">
+                  <MemberName>{tx.user?.name ?? "—"}</MemberName>
+                </DetailRow>
                 <DetailRow label="Telegram">
-                  {handle(tx.user?.tgUsername)}
+                  <MemberName>{handle(tx.user?.tgUsername)}</MemberName>
                 </DetailRow>
                 <DetailRow label="App user">
-                  {handle(tx.user?.username)}
+                  <MemberName>{handle(tx.user?.username)}</MemberName>
                 </DetailRow>
                 <DetailRow label="Telegram ID">
                   {tx.user ? (telegramIdOf(tx.user) ?? "No Telegram") : "—"}

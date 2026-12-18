@@ -140,3 +140,17 @@
     @apply font-sans;
   }
 }
+
+/* "Hide names" (header switch, hooks/use-hide-names.ts): blur members' names */
+.member-name {
+  transition: filter 0.2s;
+}
+[data-hide-names] .member-name {
+  filter: blur(5px);
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .member-name {
+    transition: none;
+  }
+}
