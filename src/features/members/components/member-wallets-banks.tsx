@@ -25,7 +25,15 @@ function walletTitle(wallet: MemberWallet) {
 
 function WalletRow({ wallet }: { wallet: MemberWallet }) {
   return (
-    <DetailRow label={wallet.label ?? walletTitle(wallet)}>
+    <DetailRow
+      label={
+        wallet.label ? (
+          <MemberName>{wallet.label}</MemberName>
+        ) : (
+          walletTitle(wallet)
+        )
+      }
+    >
       {wallet.closedAt ? (
         <StatusBadge tone="neutral">Closed</StatusBadge>
       ) : wallet.ceypassTelegram === "unlinked" ? (
