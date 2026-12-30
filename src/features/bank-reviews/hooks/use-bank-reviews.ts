@@ -24,11 +24,12 @@ export function useBankReviews(filters: BankReviewFilters) {
   })
 }
 
-export function usePendingBankReviewCount() {
+export function usePendingBankReviewCount({ enabled = true } = {}) {
   return useQuery({
     queryKey: [...KEY, "pending-count"],
     queryFn: getPendingBankReviewCount,
     refetchInterval: 60_000,
+    enabled,
   })
 }
 

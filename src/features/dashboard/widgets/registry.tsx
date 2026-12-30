@@ -12,6 +12,7 @@ import {
   ListChecksIcon,
   TagIcon,
   HourglassIcon,
+  DropletsIcon,
   ReceiptTextIcon,
   RepeatIcon,
   ScrollTextIcon,
@@ -20,6 +21,8 @@ import {
   WalletIcon,
   type LucideIcon,
 } from "lucide-react"
+
+import type { AdminFeature } from "@/features/auth"
 
 import type { WidgetId, WidgetSpan } from "../layout/layout"
 import { ActivePlansWidget } from "./active-plans"
@@ -31,13 +34,14 @@ import {
   BitcoinKpi,
   CollectedKpi,
   FeesKpi,
-  KycApprovedKpi,
+  CeyPassConnectedKpi,
   MembersKpi,
   SoldKpi,
   SubscriptionsKpi,
   UnsettledKpi,
 } from "./kpi-widgets"
-import { KycFunnelWidget } from "./kyc-funnel"
+import { CeyPassStatusWidget } from "./ceypass-status"
+import { LiquidityWidget } from "./liquidity"
 import { NeedsAttentionWidget } from "./needs-attention"
 import { NewMembersWidget } from "./new-members-chart"
 import { RecentSellsWidget } from "./recent-sells"
@@ -51,6 +55,11 @@ export interface WidgetDefinition {
   description: string
   icon: LucideIcon
   defaultSpan: WidgetSpan
+  /**
+   * Feature the admin's role needs to read, beyond the dashboard itself.
+   * Without it the widget is left off the dashboard and out of the library.
+   */
+  feature?: AdminFeature
   /** Header link to the full page */
   link?: { to: string; label: string }
   Component: React.ComponentType
@@ -86,8 +95,8 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     Component: BitcoinKpi,
   },
   fees: {
-    title: "Platform fees",
-    description: "BitcoinDeepa fees from settled payments",
+    title: "Fee revenue",
+    description: "BitcoinDeepa fees from settled buys and completed sales",
     icon: WalletIcon,
     defaultSpan: 3,
     Component: FeesKpi,
@@ -99,12 +108,13 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     defaultSpan: 3,
     Component: UnsettledKpi,
   },
+  // Ids kept from the KYC widgets these replace, so saved layouts still place them
   "kyc-approved": {
-    title: "KYC approved",
-    description: "Approved members and the share of all members",
+    title: "Connected to CeyPass",
+    description: "Members connected to CeyPass and not blocked",
     icon: BadgeCheckIcon,
     defaultSpan: 3,
-    Component: KycApprovedKpi,
+    Component: CeyPassConnectedKpi,
   },
   "needs-attention": {
     title: "Needs attention",
@@ -131,12 +141,12 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     Component: NewMembersWidget,
   },
   "kyc-funnel": {
-    title: "KYC funnel",
-    description: "Members per KYC status",
+    title: "CeyPass status",
+    description: "Members per CeyPass status",
     icon: ShieldCheckIcon,
     defaultSpan: 6,
     link: { to: "/members", label: "Members" },
-    Component: KycFunnelWidget,
+    Component: CeyPassStatusWidget,
   },
   "system-health": {
     title: "System health",
@@ -151,6 +161,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: ReceiptTextIcon,
     defaultSpan: 8,
     link: { to: "/transactions", label: "View all" },
+    feature: "transaction",
     Component: RecentTransactionsWidget,
   },
   "buyers-vs-price": {
@@ -166,6 +177,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: ScrollTextIcon,
     defaultSpan: 12,
     link: { to: "/audit-log", label: "Audit log" },
+    feature: "log",
     Component: AdminActivityWidget,
   },
   sold: {
@@ -189,6 +201,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: ListChecksIcon,
     defaultSpan: 6,
     link: { to: "/sells", label: "View all" },
+    feature: "transaction",
     Component: RecentSellsWidget,
   },
   "btc-price": {
@@ -204,5 +217,13 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     icon: RepeatIcon,
     defaultSpan: 6,
     Component: ActivePlansWidget,
+  },
+  liquidity: {
+    title: "Wallet liquidity",
+    description:
+      "DCA hot wallet and Ceylon Cash multisig balances, and when to top up",
+    icon: DropletsIcon,
+    defaultSpan: 12,
+    Component: LiquidityWidget,
   },
 }

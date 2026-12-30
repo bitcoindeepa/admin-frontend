@@ -4,6 +4,7 @@ import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
+import { MemberLabel } from "@/components/member-label"
 import { Badge } from "@/components/ui/badge"
 import { formatDateTime, formatLkr, formatNumber } from "@/lib/format"
 
@@ -26,14 +27,7 @@ const member = column.accessor("user", {
   header: "Member",
   cell: (info) => {
     const user = info.getValue()
-    return user ? (
-      <div className="flex flex-col">
-        <span>{user.name}</span>
-        <span className="text-xs text-muted-foreground">{user.id}</span>
-      </div>
-    ) : (
-      "—"
-    )
+    return user ? <MemberLabel member={user} /> : "—"
   },
 })
 // One-time buys have no plan: shown as a badge in the same column

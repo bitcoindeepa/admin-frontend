@@ -4,6 +4,7 @@ import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
+import { MemberLabel } from "@/components/member-label"
 import { formatDateTime, formatLkr, formatNumber } from "@/lib/format"
 
 import type { Sell } from "../types"
@@ -20,14 +21,7 @@ const member = column.accessor("user", {
   header: "Member",
   cell: (info) => {
     const user = info.getValue()
-    return user ? (
-      <div className="flex flex-col">
-        <span>{user.name}</span>
-        <span className="text-xs text-muted-foreground">{user.id}</span>
-      </div>
-    ) : (
-      "—"
-    )
+    return user ? <MemberLabel member={user} /> : "—"
   },
 })
 const sats = column.accessor("sats", {

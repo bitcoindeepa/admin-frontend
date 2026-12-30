@@ -6,6 +6,33 @@ To release: add the version's section below, bump `version` in `package.json`, a
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-30
+
+Needs backend **v3.0.0**: the dashboard now reads each admin's role and permissions from it, so on an older backend no page loads after signing in. Release the backend first.
+
+### New
+
+- **Roles and permissions**: each admin has a role that grants read or write per feature. The sidebar, pages and actions show only what the role allows, and an admin with no access lands on `/no-access`. The Admins page gets a **Roles** tab to create, edit and delete roles, and can change an admin's role or deactivate them. Super Admin has everything and can't be edited (#16)
+- **Admin invites and password reset**: **Invite admin** replaces adding an admin with a password. The invite is a link (7 days, works once) to `/accept-invite`, with an **Invites** tab to resend or revoke; when the backend can't email it, the link is shown to copy. New **Forgot password?** link, `/forgot-password` and `/reset-password` (#17)
+- **Wallet liquidity widget**: the DCA hot wallet and the Ceylon Cash multisig, what is owed, how many days the balance lasts and a suggested top-up. It is in all three presets; add it to a customized layout from the widget library (#25)
+- **Refunds waiting for approval** on Settlement Reviews and in Needs attention, with the bot transaction to approve and an overdue badge (#27)
+- **CeyPass status on members** (Connected, Not connected, Needs reconnect, On hold): a column, a filter and a line in the details (#31)
+- **Wallets and bank accounts in the member details**: Telegram and web wallets, and bank accounts with their status and which one gets payouts (#32)
+- **Profit in the member details**: all time (the sats they bought here and haven't sold, at today's price, plus LKR from completed sales, minus what they paid) and on the sats not sold. It counts only what they bought and sold here, not their wallet balance. A top buyer in Buyers vs price opens it (#28)
+- **Hide names**: a switch in the header that blurs members' names, usernames, emails and phone numbers on every page, for screen sharing. On by default; turning it off is saved per browser. Legacy Bank Reviews still shows account names, since reviewers have to compare them (#28)
+- **All** in the dashboard's range switch: everything since the first member, payment or sale (#28)
+
+### Changed
+
+- **Fee revenue** replaces the Platform fees card: fees from buys and completed sales together, the last 30 days, and the split between them (#28)
+- Buyers vs price follows **Hide names** instead of blurring names until you hover (#28)
+- Members, Transactions, Sells and Settlement Reviews show the member's Telegram and Bitcoin Deepa usernames (#27)
+- **Member ID and Telegram ID are separate**, since members can now join without Telegram. Members merged into another show a **Retired** badge and a link to that member (#29)
+- **Connected to CeyPass** and **CeyPass status** replace the KYC approved and KYC funnel widgets, whose stored status stopped updating; saved layouts keep their place. The CeyPass filter on Members replaces the KYC one (#31)
+- Bank Reviews is now **Legacy Bank Reviews**: only accounts added before CeyPass are reviewed here. A **CeyPass reviews** button opens CeyPass admin when `VITE_CEYPASS_ADMIN_URL` is set (#31)
+- A member whose KYC can't be read from CeyPass shows a dash, and their bank account can't be approved (#30)
+- A page that fails to load shows the error with a **Try again** button (#16)
+
 ## [1.1.0] - 2026-12-04
 
 ### New
@@ -39,6 +66,7 @@ First tagged release.
 - Analytics dashboard and paginated transactions, with one-time buys (#3, #6)
 - Members page (#4), bank account reviews (#5) and admins page to add admins (#7)
 
-[Unreleased]: https://github.com/bitcoindeepa/admin-frontend/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/bitcoindeepa/admin-frontend/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/bitcoindeepa/admin-frontend/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/bitcoindeepa/admin-frontend/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/bitcoindeepa/admin-frontend/releases/tag/v1.0.0

@@ -4,10 +4,14 @@ import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
+import { MemberLabel } from "@/components/member-label"
+import { MemberName } from "@/components/member-name"
+import { StatusBadge } from "@/components/status-badge"
 import { formatLkr, formatNumber } from "@/lib/format"
 
 import type { Member } from "../types"
 
+import { CeyPassBadge } from "./ceypass-badge"
 import { KycBadge } from "./kyc-badge"
 
 const column = createColumnHelper<DataTableFeatures, Member>()
@@ -17,22 +21,23 @@ const columns = column.columns([
   column.accessor("name", {
     header: "Member",
     cell: (info) => (
-      <div className="flex flex-col">
-        <span>{info.getValue() || "—"}</span>
-        <span className="text-xs text-muted-foreground">
-          {info.row.original.id}
-        </span>
+      <div className="flex items-center gap-2">
+        <MemberLabel member={info.row.original} />
+        {info.row.original.retiredAt && (
+          <StatusBadge tone="neutral">Retired</StatusBadge>
+        )}
       </div>
     ),
   }),
   column.accessor("email", {
     header: "Contact",
     cell: (info) => (
+      // Emails and phones often carry the name: hidden with it
       <div className="flex flex-col">
-        <span>{info.getValue() ?? "—"}</span>
-        <span className="text-xs text-muted-foreground">
+        <MemberName>{info.getValue() ?? "—"}</MemberName>
+        <MemberName className="text-xs text-muted-foreground">
           {info.row.original.phone ?? ""}
-        </span>
+        </MemberName>
       </div>
     ),
   }),
@@ -44,6 +49,10 @@ const columns = column.columns([
     header: "KYC",
     cell: (info) => <KycBadge status={info.getValue()} />,
     meta: { mobileRole: "aside" },
+  }),
+  column.accessor("ceypass", {
+    header: "CeyPass",
+    cell: (info) => <CeyPassBadge status={info.getValue()} />,
   }),
   column.accessor("activePlan", {
     header: "Active plan",

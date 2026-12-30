@@ -5,6 +5,7 @@ import type {
   DataTableColumns,
   DataTableFeatures,
 } from "@/components/data-table"
+import { telegramIdOf } from "@/components/member-label"
 import { Button } from "@/components/ui/button"
 import { formatDateTime } from "@/lib/format"
 
@@ -23,7 +24,10 @@ export function bankReviewColumns(
         <div className="flex flex-col">
           <span>{info.getValue() ?? "—"}</span>
           <span className="text-xs text-muted-foreground">
-            {info.row.original.userId}
+            {telegramIdOf({
+              id: info.row.original.userId,
+              telegramId: info.row.original.telegramId,
+            }) ?? info.row.original.userId}
           </span>
         </div>
       ),

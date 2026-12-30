@@ -1,5 +1,5 @@
 import { parseAsString, useQueryState } from "nuqs"
-import { useNavigate } from "react-router"
+import { Link, useNavigate } from "react-router"
 
 import { cn } from "cn"
 
@@ -70,7 +70,17 @@ export function LoginForm({
             />
           </Field>
           <Field>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
+            <div className="flex items-center">
+              <FieldLabel htmlFor="password">Password</FieldLabel>
+              {!oauth && (
+                <Link
+                  to="/forgot-password"
+                  className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              )}
+            </div>
             <Input
               id="password"
               name="password"

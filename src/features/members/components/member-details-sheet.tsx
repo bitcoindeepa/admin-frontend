@@ -2,6 +2,7 @@ import { ArrowRightIcon } from "lucide-react"
 import { Link } from "react-router"
 
 import { DetailRow, DetailSection } from "@/components/detail-list"
+import { StatusBadge } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
 import {
   Sheet,
@@ -19,7 +20,12 @@ import {
 } from "@/lib/format"
 import type { Member } from "../types"
 
+import { CeyPassBadge, ceypassHelp } from "./ceypass-badge"
 import { KycBadge } from "./kyc-badge"
+import { MemberProfitSection } from "./member-profit"
+import { MemberWalletsAndBanks } from "./member-wallets-banks"
+import { handle, telegramIdOf } from "@/components/member-label"
+import { MemberName } from "@/components/member-name"
 
 export function MemberDetailsSheet({
   member,
@@ -35,15 +41,60 @@ export function MemberDetailsSheet({
           <>
             <SheetHeader>
               <SheetTitle className="flex items-center gap-2">
-                {member.name || "Unnamed member"}
+                <MemberName>{member.name || "Unnamed member"}</MemberName>
                 <KycBadge status={member.kycStatus} />
+                {member.retiredAt && (
+                  <StatusBadge tone="neutral">Retired</StatusBadge>
+                )}
               </SheetTitle>
-              <SheetDescription>Telegram ID {member.id}</SheetDescription>
+              <SheetDescription>Member ID {member.id}</SheetDescription>
             </SheetHeader>
             <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4">
+              {member.retiredAt && (
+                <DetailSection title="Retired">
+                  <DetailRow label="Merged into">
+                    {member.retiredInto ? (
+                      <Link
+                        to={`/members?q=${encodeURIComponent(member.retiredInto)}&member=${encodeURIComponent(member.retiredInto)}`}
+                        className="underline underline-offset-4"
+                      >
+                        {member.retiredInto}
+                      </Link>
+                    ) : (
+                      "—"
+                    )}
+                  </DetailRow>
+                  <DetailRow label="Retired">
+                    {formatDateTime(member.retiredAt)}
+                  </DetailRow>
+                </DetailSection>
+              )}
+              {member.ceypass && (
+                <DetailSection title="CeyPass">
+                  <DetailRow label="Status">
+                    <CeyPassBadge status={member.ceypass} />
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {ceypassHelp[member.ceypass]}
+                    </span>
+                  </DetailRow>
+                </DetailSection>
+              )}
               <DetailSection title="Contact">
-                <DetailRow label="Email">{member.email ?? "—"}</DetailRow>
-                <DetailRow label="Phone">{member.phone ?? "—"}</DetailRow>
+                <DetailRow label="Telegram">
+                  <MemberName>{handle(member?.tgUsername)}</MemberName>
+                </DetailRow>
+                <DetailRow label="Telegram ID">
+                  {telegramIdOf(member) ?? "No Telegram"}
+                </DetailRow>
+                <DetailRow label="App user">
+                  <MemberName>{handle(member?.username)}</MemberName>
+                </DetailRow>
+                <DetailRow label="Email">
+                  <MemberName>{member.email ?? "—"}</MemberName>
+                </DetailRow>
+                <DetailRow label="Phone">
+                  <MemberName>{member.phone ?? "—"}</MemberName>
+                </DetailRow>
                 <DetailRow label="City">{member.city ?? "—"}</DetailRow>
                 <DetailRow label="Country">{member.country ?? "—"}</DetailRow>
                 <DetailRow label="Joined">
@@ -71,6 +122,8 @@ export function MemberDetailsSheet({
                   </span>
                 </DetailRow>
               </DetailSection>
+              <MemberProfitSection member={member} />
+              <MemberWalletsAndBanks memberId={member.id} />
             </div>
             <SheetFooter className="border-t">
               <Button

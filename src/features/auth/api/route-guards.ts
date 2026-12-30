@@ -2,14 +2,18 @@ import { redirect, type LoaderFunctionArgs } from "react-router"
 
 import { isAdmin, sessionQueryOptions } from "./session"
 import { hasOAuthRequest } from "./auth-client"
+import { meQueryOptions } from "./me"
+import { hasPermission, type AdminFeature } from "../types"
+import { ApiError } from "@/lib/api"
 import { queryClient } from "@/lib/query-client"
+import { defaultPath } from "@/lib/route-access"
 
 /**
  * Only allow same-app paths as post-login redirects. Resolving against our own
  * origin catches every way of naming another host ("//x", "/\x", "https:x").
  */
 export function safeRedirect(to: string | null | undefined) {
-  if (!to) return "/dashboard"
+  if (!to) return "/"
   try {
     const url = new URL(to, window.location.origin)
     if (url.origin === window.location.origin) {
@@ -18,7 +22,7 @@ export function safeRedirect(to: string | null | undefined) {
   } catch {
     // not a URL at all
   }
-  return "/dashboard"
+  return "/"
 }
 
 /**
@@ -42,6 +46,55 @@ export async function requireAdmin({ request }: LoaderFunctionArgs) {
     throw redirect(`/login?redirect=${encodeURIComponent(pathname + search)}`)
   }
   return null
+}
+
+/** Where /login sends the admin back to after signing in */
+const loginRedirect = (request: Request) => {
+  const { pathname, search } = new URL(request.url)
+  return redirect(`/login?redirect=${encodeURIComponent(pathname + search)}`)
+}
+
+/**
+ * The admin's role and permissions. Only a 401 (session gone) or 403 (not an
+ * admin any more) means "sign in again": then the cached session is dropped,
+ * so /login doesn't see it and bounce straight back. Any other failure (5xx,
+ * network) is thrown to the route's error page, which can retry; sending it
+ * to /login would loop, since the session is still valid.
+ */
+async function loadMe(request: Request) {
+  try {
+    return await queryClient.query(meQueryOptions)
+  } catch (error) {
+    if (
+      error instanceof ApiError &&
+      (error.status === 401 || error.status === 403)
+    ) {
+      queryClient.removeQueries({ queryKey: ["auth"] })
+      throw loginRedirect(request)
+    }
+    throw error
+  }
+}
+
+/**
+ * Loader for a page behind a feature: without read on it, go to the first
+ * page this admin may see (or /no-access). The API refuses it anyway; this
+ * just avoids a page of errors.
+ */
+export const requireFeature =
+  (feature: AdminFeature) =>
+  async ({ request }: LoaderFunctionArgs) => {
+    const me = await loadMe(request)
+    if (!hasPermission(me, feature)) {
+      throw redirect(defaultPath((f, level) => hasPermission(me, f, level)))
+    }
+    return null
+  }
+
+/** Loader for "/": the first page this admin may see. */
+export async function redirectToDefault({ request }: LoaderFunctionArgs) {
+  const me = await loadMe(request)
+  return redirect(defaultPath((f, level) => hasPermission(me, f, level)))
 }
 
 /**

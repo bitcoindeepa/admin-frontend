@@ -1,14 +1,7 @@
+import { useState } from "react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import {
   Dialog,
   DialogContent,
@@ -17,37 +10,54 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 
-import { useCreateAdmin } from "../hooks/use-admins"
-import { MIN_ADMIN_PASSWORD_LENGTH } from "../types"
+import { useCreateInvite } from "../hooks/use-admins"
+import type { AdminRole, SentInvite } from "../types"
+import { RoleSelect } from "./role-select"
 
-/** Add another admin: they sign in with this email and password. */
-export function AddAdminDialog({
+/** Invite someone by email with a role; they set their own password. */
+export function InviteAdminDialog({
   open,
   onOpenChange,
+  roles,
+  onNotEmailed,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  roles: AdminRole[]
+  /** The email didn't go out: show the link to pass on */
+  onNotEmailed: (invite: SentInvite) => void
 }) {
-  const create = useCreateAdmin()
+  const create = useCreateInvite()
+  const [roleId, setRoleId] = useState<string | null>(null)
 
   const close = () => {
     create.reset()
+    setRoleId(null)
     onOpenChange(false)
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!roleId) return
     const form = new FormData(event.currentTarget)
     create.mutate(
       {
         name: String(form.get("name")),
         email: String(form.get("email")),
-        password: String(form.get("password")),
+        roleId,
       },
       {
-        onSuccess: (admin) => {
-          toast.success(`${admin.email} can now sign in`)
+        onSuccess: (invite) => {
+          if (invite.emailSent) toast.success(`Invite sent to ${invite.email}`)
+          else onNotEmailed(invite)
           close()
         },
       }
@@ -62,21 +72,21 @@ export function AddAdminDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>Add admin</DialogTitle>
+            <DialogTitle>Invite admin</DialogTitle>
             <DialogDescription>
-              They get full access to this dashboard. Share the password with
-              them securely.
+              They get an email to set their password. The link works once, for
+              7 days.
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="admin-name">Name</FieldLabel>
-              <Input id="admin-name" name="name" maxLength={100} required />
+              <FieldLabel htmlFor="invite-name">Name</FieldLabel>
+              <Input id="invite-name" name="name" maxLength={100} required />
             </Field>
             <Field>
-              <FieldLabel htmlFor="admin-email">Email</FieldLabel>
+              <FieldLabel htmlFor="invite-email">Email</FieldLabel>
               <Input
-                id="admin-email"
+                id="invite-email"
                 name="email"
                 type="email"
                 autoComplete="off"
@@ -84,19 +94,13 @@ export function AddAdminDialog({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="admin-password">Password</FieldLabel>
-              <Input
-                id="admin-password"
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                minLength={MIN_ADMIN_PASSWORD_LENGTH}
-                maxLength={128}
-                required
+              <FieldLabel htmlFor="invite-role">Role</FieldLabel>
+              <RoleSelect
+                id="invite-role"
+                roles={roles}
+                value={roleId}
+                onChange={setRoleId}
               />
-              <FieldDescription>
-                At least {MIN_ADMIN_PASSWORD_LENGTH} characters
-              </FieldDescription>
             </Field>
             {create.error && <FieldError>{create.error.message}</FieldError>}
           </FieldGroup>
@@ -109,8 +113,8 @@ export function AddAdminDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={create.isPending}>
-              {create.isPending ? "Adding…" : "Add admin"}
+            <Button type="submit" disabled={create.isPending || !roleId}>
+              {create.isPending ? "Sending…" : "Send invite"}
             </Button>
           </DialogFooter>
         </form>

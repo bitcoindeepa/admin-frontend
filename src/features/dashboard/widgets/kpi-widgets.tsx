@@ -56,7 +56,7 @@ export function MembersKpi() {
       pick={({ users }) => ({
         value: formatNumber(users.total),
         primary: `+${formatNumber(users.newLast30Days)} in the last 30 days`,
-        secondary: `${formatNumber(users.kycApproved)} KYC approved`,
+        secondary: `${formatNumber(users.ceypassConnected ?? 0)} connected to CeyPass`,
       })}
     />
   )
@@ -98,14 +98,34 @@ export function BitcoinKpi() {
   )
 }
 
+/** Our fees from both sides: settled buys and completed sales */
 export function FeesKpi() {
   return (
     <Kpi
-      pick={({ payments }) => ({
-        value: formatLkr(payments.bitcoindeepaFeesLkr),
-        primary: `Net collected ${formatLkr(payments.netLkr)}`,
-        secondary: "From settled payments",
-      })}
+      pick={({ payments, sells }) => {
+        const buys = payments.bitcoindeepaFeesLkr
+        // A backend from before sells were on the dashboard: buy fees only
+        if (!sells) {
+          return {
+            value: formatLkr(buys),
+            primary: "Buy fees only",
+            secondary: "Sale fees need the latest backend",
+          }
+        }
+        const recent =
+          payments.bitcoindeepaFeesLkrLast30Days != null &&
+          sells.feesLkrLast30Days != null
+            ? payments.bitcoindeepaFeesLkrLast30Days + sells.feesLkrLast30Days
+            : null
+        return {
+          value: formatLkr(buys + sells.feesLkr),
+          primary:
+            recent == null
+              ? undefined
+              : `${formatLkr(recent)} in the last 30 days`,
+          secondary: `Sales ${formatLkr(sells.feesLkr)} · buys ${formatLkr(buys)}`,
+        }
+      }}
     />
   )
 }
@@ -123,17 +143,20 @@ export function UnsettledKpi() {
   )
 }
 
-export function KycApprovedKpi() {
+export function CeyPassConnectedKpi() {
   return (
     <Kpi
-      pick={({ users }) => ({
-        value: formatNumber(users.kycApproved),
-        primary:
-          users.total > 0
-            ? `${Math.round((users.kycApproved / users.total) * 100)}% of members`
-            : undefined,
-        secondary: `${formatNumber(users.total - users.kycApproved)} not approved yet`,
-      })}
+      pick={({ users }) => {
+        const connected = users.ceypassConnected ?? 0
+        return {
+          value: formatNumber(connected),
+          primary:
+            users.total > 0
+              ? `${Math.round((connected / users.total) * 100)}% of members`
+              : undefined,
+          secondary: `${formatNumber(users.total - connected)} not connected, or blocked`,
+        }
+      }}
     />
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import {
+  AlertTriangleIcon,
   BanIcon,
   CheckCircle2Icon,
   HourglassIcon,
@@ -9,6 +10,8 @@ import {
 } from "lucide-react"
 import { Link } from "react-router"
 
+import { memberHandles } from "@/components/member-label"
+import { MemberName } from "@/components/member-name"
 import { PageHeader } from "@/components/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -28,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { usePermissions } from "@/features/auth"
 import { formatDateTime, formatLkr, formatNumber } from "@/lib/format"
 
 import {
@@ -52,8 +56,10 @@ function Member({ member }: { member: ReviewMember | null }) {
       to={`/members?q=${encodeURIComponent(member.id)}`}
       className="flex flex-col hover:underline"
     >
-      <span>{member.name}</span>
-      <span className="text-xs text-muted-foreground">#UID{member.id}</span>
+      <MemberName>{member.name}</MemberName>
+      <MemberName className="text-xs text-muted-foreground">
+        {memberHandles(member)}
+      </MemberName>
     </Link>
   )
 }
@@ -123,6 +129,7 @@ export function SettlementReviewsPage() {
     settlementReviewsQueryOptions()
   )
   const [pending, setPending] = useState<PendingAction | null>(null)
+  const canWrite = usePermissions().can("settlement_review", "write")
 
   const header = (
     <PageHeader
@@ -204,32 +211,41 @@ export function SettlementReviewsPage() {
             </TableCell>
             <TableCell>{when(item.lastRetryAt)}</TableCell>
             <TableCell className="text-right">
-              <Button
-                size="sm"
-                onClick={() =>
-                  setPending({
-                    action: { type: "retry", paymentId: item.paymentId },
-                    title: "Retry settlement",
-                    description:
-                      "Settlement sends it again within a minute, with the same memo as before. When an earlier attempt's outcome is unknown it checks the member's bot history first, and sends nothing while that history can't be read. A large amount may need approval in the bot.",
-                    warning:
-                      item.failure === null
-                        ? `An earlier attempt's outcome wasn't recorded, so it may have gone out under another memo. Check the member's bot history for a transfer with "Ref: ${item.paymentId}" before retrying.`
-                        : undefined,
-                    details: [
-                      ["Payment", item.paymentId],
-                      ["Member", item.member?.name ?? "Unknown"],
-                      ["Sats", sats(item.satoshis)],
-                      ["Last failure", item.failure ?? "—"],
-                    ],
-                    confirmLabel: "Retry now",
-                    done: "Retry requested",
-                  })
-                }
-              >
-                <RotateCcwIcon />
-                Retry
-              </Button>
+              {canWrite && (
+                <>
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      setPending({
+                        action: { type: "retry", paymentId: item.paymentId },
+                        title: "Retry settlement",
+                        description:
+                          "Settlement sends it again within a minute, with the same memo as before. When an earlier attempt's outcome is unknown it checks the member's bot history first, and sends nothing while that history can't be read. A large amount may need approval in the bot.",
+                        warning:
+                          item.failure === null
+                            ? `An earlier attempt's outcome wasn't recorded, so it may have gone out under another memo. Check the member's bot history for a transfer with "Ref: ${item.paymentId}" before retrying.`
+                            : undefined,
+                        details: [
+                          ["Payment", item.paymentId],
+                          [
+                            "Member",
+                            <MemberName>
+                              {item.member?.name ?? "Unknown"}
+                            </MemberName>,
+                          ],
+                          ["Sats", sats(item.satoshis)],
+                          ["Last failure", item.failure ?? "—"],
+                        ],
+                        confirmLabel: "Retry now",
+                        done: "Retry requested",
+                      })
+                    }
+                  >
+                    <RotateCcwIcon />
+                    Retry
+                  </Button>
+                </>
+              )}
             </TableCell>
           </TableRow>
         )}
@@ -258,58 +274,72 @@ export function SettlementReviewsPage() {
             </TableCell>
             <TableCell>{when(item.createdAt)}</TableCell>
             <TableCell className="space-x-2 text-right whitespace-nowrap">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  setPending({
-                    action: {
-                      type: "release-hold",
-                      paymentId: item.paymentId,
-                    },
-                    title: "Release hold",
-                    description:
-                      "Settlement will pay this buy's sats. If it should be refunded instead, refund it in PayHere and use Refunded in PayHere.",
-                    details: [
-                      ["Payment", item.paymentId],
-                      ["Member", item.member?.name ?? "Unknown"],
-                      ["Amount", lkr(item.grossLkr)],
-                      ["Held because", item.holdReason],
-                    ],
-                    confirmLabel: "Release and settle",
-                    done: "Hold released",
-                  })
-                }
-              >
-                <CheckCircle2Icon />
-                Release
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  setPending({
-                    action: {
-                      type: "mark-refunded",
-                      paymentId: item.paymentId,
-                    },
-                    title: "Refunded in PayHere",
-                    description:
-                      "Only once the refund shows in the PayHere portal. Records that this buy was refunded: it is never settled and leaves this list. Nothing is sent to PayHere.",
-                    details: [
-                      ["Payment", item.paymentId],
-                      ["Member", item.member?.name ?? "Unknown"],
-                      ["Amount", lkr(item.grossLkr)],
-                      ["Held because", item.holdReason],
-                    ],
-                    confirmLabel: "It's refunded",
-                    done: "Marked as refunded",
-                  })
-                }
-              >
-                <Undo2Icon />
-                Refunded in PayHere
-              </Button>
+              {canWrite && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setPending({
+                        action: {
+                          type: "release-hold",
+                          paymentId: item.paymentId,
+                        },
+                        title: "Release hold",
+                        description:
+                          "Settlement will pay this buy's sats. If it should be refunded instead, refund it in PayHere and use Refunded in PayHere.",
+                        details: [
+                          ["Payment", item.paymentId],
+                          [
+                            "Member",
+                            <MemberName>
+                              {item.member?.name ?? "Unknown"}
+                            </MemberName>,
+                          ],
+                          ["Amount", lkr(item.grossLkr)],
+                          ["Held because", item.holdReason],
+                        ],
+                        confirmLabel: "Release and settle",
+                        done: "Hold released",
+                      })
+                    }
+                  >
+                    <CheckCircle2Icon />
+                    Release
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setPending({
+                        action: {
+                          type: "mark-refunded",
+                          paymentId: item.paymentId,
+                        },
+                        title: "Refunded in PayHere",
+                        description:
+                          "Only once the refund shows in the PayHere portal. Records that this buy was refunded: it is never settled and leaves this list. Nothing is sent to PayHere.",
+                        details: [
+                          ["Payment", item.paymentId],
+                          [
+                            "Member",
+                            <MemberName>
+                              {item.member?.name ?? "Unknown"}
+                            </MemberName>,
+                          ],
+                          ["Amount", lkr(item.grossLkr)],
+                          ["Held because", item.holdReason],
+                        ],
+                        confirmLabel: "It's refunded",
+                        done: "Marked as refunded",
+                      })
+                    }
+                  >
+                    <Undo2Icon />
+                    Refunded in PayHere
+                  </Button>
+                </>
+              )}
             </TableCell>
           </TableRow>
         )}
@@ -328,7 +358,10 @@ export function SettlementReviewsPage() {
               : "Duplicate checkout"
           const details: [string, React.ReactNode][] = [
             ["Plan", item.subscriptionId],
-            ["Member", item.member?.name ?? "Unknown"],
+            [
+              "Member",
+              <MemberName>{item.member?.name ?? "Unknown"}</MemberName>,
+            ],
             ["Why it ended", why],
           ]
           return (
@@ -340,50 +373,54 @@ export function SettlementReviewsPage() {
               <TableCell>{why}</TableCell>
               <TableCell>{when(item.endedAt)}</TableCell>
               <TableCell className="space-x-2 text-right whitespace-nowrap">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    setPending({
-                      action: {
-                        type: "cancel-plan",
-                        subscriptionId: item.subscriptionId,
-                        alreadyCancelled: true,
-                      },
-                      title: "Mark as cancelled in PayHere",
-                      description:
-                        "Only if someone already cancelled this plan in the PayHere portal. Nothing is sent to PayHere.",
-                      details,
-                      confirmLabel: "It's cancelled",
-                      done: "Recorded as cancelled",
-                    })
-                  }
-                >
-                  Already cancelled
-                </Button>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  onClick={() =>
-                    setPending({
-                      action: {
-                        type: "cancel-plan",
-                        subscriptionId: item.subscriptionId,
-                        alreadyCancelled: false,
-                      },
-                      title: "Cancel at PayHere",
-                      description:
-                        "Asks PayHere to stop billing this plan. The member's current plan is not affected.",
-                      details,
-                      confirmLabel: "Cancel at PayHere",
-                      done: "Cancelled at PayHere",
-                      destructive: true,
-                    })
-                  }
-                >
-                  <BanIcon />
-                  Cancel at PayHere
-                </Button>
+                {canWrite && (
+                  <>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        setPending({
+                          action: {
+                            type: "cancel-plan",
+                            subscriptionId: item.subscriptionId,
+                            alreadyCancelled: true,
+                          },
+                          title: "Mark as cancelled in PayHere",
+                          description:
+                            "Only if someone already cancelled this plan in the PayHere portal. Nothing is sent to PayHere.",
+                          details,
+                          confirmLabel: "It's cancelled",
+                          done: "Recorded as cancelled",
+                        })
+                      }
+                    >
+                      Already cancelled
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() =>
+                        setPending({
+                          action: {
+                            type: "cancel-plan",
+                            subscriptionId: item.subscriptionId,
+                            alreadyCancelled: false,
+                          },
+                          title: "Cancel at PayHere",
+                          description:
+                            "Asks PayHere to stop billing this plan. The member's current plan is not affected.",
+                          details,
+                          confirmLabel: "Cancel at PayHere",
+                          done: "Cancelled at PayHere",
+                          destructive: true,
+                        })
+                      }
+                    >
+                      <BanIcon />
+                      Cancel at PayHere
+                    </Button>
+                  </>
+                )}
               </TableCell>
             </TableRow>
           )
@@ -415,6 +452,55 @@ export function SettlementReviewsPage() {
           </TableRow>
         )}
       />
+
+      {data.refundsAwaitingApproval && (
+        <Section
+          title="Refunds waiting for approval"
+          description={`The payout failed, so the member's sats are being returned, but the refund is above the bot's approval threshold and nothing moves until a human approves it. Approve the bot transaction in Telegram; the sale then finishes the refund by itself. Flagged after ${data.refundsAwaitingApproval.overdueAfterHours} hours.`}
+          queue={data.refundsAwaitingApproval}
+          empty="No refunds waiting for approval"
+          head={[
+            "Order",
+            "Member",
+            "Amount",
+            "Bot transaction",
+            "Waiting since",
+          ]}
+          row={(item) => (
+            <TableRow key={item.orderId}>
+              <TableCell className="font-mono text-xs">
+                {item.orderId}
+                {item.failureReason && (
+                  <span className="block max-w-xs font-sans whitespace-normal text-muted-foreground">
+                    {item.failureReason}
+                  </span>
+                )}
+              </TableCell>
+              <TableCell>
+                <Member member={item.member} />
+              </TableCell>
+              <TableCell>
+                {sats(item.satoshis)}
+                <span className="block text-xs text-muted-foreground">
+                  {lkr(item.amountLkr)}
+                </span>
+              </TableCell>
+              <TableCell className="font-mono text-xs">
+                {item.botTransactionId}
+              </TableCell>
+              <TableCell>
+                {when(item.waitingSince)}
+                {item.overdue && (
+                  <Badge variant="destructive" className="mt-1 flex w-fit">
+                    <AlertTriangleIcon />
+                    Over {data.refundsAwaitingApproval?.overdueAfterHours}h
+                  </Badge>
+                )}
+              </TableCell>
+            </TableRow>
+          )}
+        />
+      )}
 
       <ConfirmActionSheet pending={pending} onClose={() => setPending(null)} />
     </div>

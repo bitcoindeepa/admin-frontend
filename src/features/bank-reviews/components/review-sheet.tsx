@@ -2,6 +2,7 @@ import { useState } from "react"
 import { CheckCircle2Icon, XCircleIcon } from "lucide-react"
 
 import { DetailRow, DetailSection } from "@/components/detail-list"
+import { usePermissions } from "@/features/auth"
 import { KycBadge } from "@/features/members"
 import { StatusBadge, type StatusTone } from "@/components/status-badge"
 import { Button } from "@/components/ui/button"
@@ -13,6 +14,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { telegramIdOf } from "@/components/member-label"
 import { formatDateTime } from "@/lib/format"
 import type { BankReview, BankReviewStatus } from "../types"
 
@@ -45,6 +47,7 @@ export function BankReviewDetailsSheet({
   const [approving, setApproving] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const kycApproved = review?.kycStatus === "APPROVED"
+  const canDecide = usePermissions().can("bank_review", "write")
 
   return (
     <Sheet open={review !== null} onOpenChange={(open) => !open && onClose()}>
@@ -84,9 +87,15 @@ export function BankReviewDetailsSheet({
                     <KycBadge status={review.kycStatus} />
                   </DetailRow>
                 </DetailSection>
-                <DetailSection title="Telegram">
+                <DetailSection title="Member">
                   <DetailRow label="Name">{review.memberName || "—"}</DetailRow>
-                  <DetailRow label="ID">{review.userId}</DetailRow>
+                  <DetailRow label="Telegram ID">
+                    {telegramIdOf({
+                      id: review.userId,
+                      telegramId: review.telegramId,
+                    }) ?? "None"}
+                  </DetailRow>
+                  <DetailRow label="Member ID">{review.userId}</DetailRow>
                 </DetailSection>
                 <DetailSection title="Account">
                   <DetailRow label="Bank">{review.bankName}</DetailRow>
@@ -119,7 +128,7 @@ export function BankReviewDetailsSheet({
               </div>
             </div>
 
-            {review.status === "PENDING_REVIEW" && (
+            {canDecide && review.status === "PENDING_REVIEW" && (
               <SheetFooter className="flex-row justify-end border-t">
                 <Button variant="outline" onClick={() => setRejecting(true)}>
                   <XCircleIcon className="text-destructive" />
