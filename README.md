@@ -71,3 +71,5 @@ All tables use TanStack Table (v9) through `components/data-table`: `useDataTabl
 ## Page layout
 
 Every page has the same shape: `PageHeader` (icon, title, description, Refresh), filters, the table, a details `Sheet` on row click, and `Dialog` / `AlertDialog` for actions.
+
+Wrap members' names, usernames, emails and phone numbers in `MemberName` (`components/member-name.tsx`), so the header's **Hide names** switch blurs them.

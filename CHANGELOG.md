@@ -18,9 +18,14 @@ Needs backend **v3.0.0**: the dashboard now reads each admin's role and permissi
 - **Refunds waiting for approval** on Settlement Reviews and in Needs attention, with the bot transaction to approve and an overdue badge (#27)
 - **CeyPass status on members** (Connected, Not connected, Needs reconnect, On hold): a column, a filter and a line in the details (#31)
 - **Wallets and bank accounts in the member details**: Telegram and web wallets, and bank accounts with their status and which one gets payouts (#32)
+- **Profit in the member details**: all time (the sats they bought here and haven't sold, at today's price, plus LKR from completed sales, minus what they paid) and on the sats not sold. It counts only what they bought and sold here, not their wallet balance. A top buyer in Buyers vs price opens it (#28)
+- **Hide names**: a switch in the header that blurs members' names, usernames, emails and phone numbers on every page, for screen sharing. On by default; turning it off is saved per browser. Legacy Bank Reviews still shows account names, since reviewers have to compare them (#28)
+- **All** in the dashboard's range switch: everything since the first member, payment or sale (#28)
 
 ### Changed
 
+- **Fee revenue** replaces the Platform fees card: fees from buys and completed sales together, the last 30 days, and the split between them (#28)
+- Buyers vs price follows **Hide names** instead of blurring names until you hover (#28)
 - Members, Transactions, Sells and Settlement Reviews show the member's Telegram and Bitcoin Deepa usernames (#27)
 - **Member ID and Telegram ID are separate**, since members can now join without Telegram. Members merged into another show a **Retired** badge and a link to that member (#29)
 - **Connected to CeyPass** and **CeyPass status** replace the KYC approved and KYC funnel widgets, whose stored status stopped updating; saved layouts keep their place. The CeyPass filter on Members replaces the KYC one (#31)

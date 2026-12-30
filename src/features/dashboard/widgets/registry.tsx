@@ -95,8 +95,8 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     Component: BitcoinKpi,
   },
   fees: {
-    title: "Platform fees",
-    description: "BitcoinDeepa fees from settled payments",
+    title: "Fee revenue",
+    description: "BitcoinDeepa fees from settled buys and completed sales",
     icon: WalletIcon,
     defaultSpan: 3,
     Component: FeesKpi,

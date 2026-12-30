@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils"
 import { useAnalyticsRange } from "../hooks/use-analytics-range"
 import type { DashboardLayoutApi } from "../hooks/use-dashboard-layout"
 import { PRESETS, PRESET_IDS, type PresetId } from "../layout/layout"
-import { ANALYTICS_RANGES, type AnalyticsRange } from "../types"
+import { ANALYTICS_RANGES, rangeLabel } from "../types"
 
 /**
  * Right of the page title: the date range every chart uses, the layout menu
@@ -56,18 +56,16 @@ export function DashboardActions({
         multiple={false}
         value={[String(range)]}
         onValueChange={(value) => {
-          const days = Number(value[0])
-          if (ANALYTICS_RANGES.includes(days as AnalyticsRange)) {
-            void setRange(days as AnalyticsRange)
-          }
+          const next = ANALYTICS_RANGES.find((r) => String(r) === value[0])
+          if (next !== undefined) void setRange(next)
         }}
         variant="outline"
         size="sm"
         aria-label="Chart range"
       >
-        {ANALYTICS_RANGES.map((days) => (
-          <ToggleGroupItem key={days} value={String(days)}>
-            {days}d
+        {ANALYTICS_RANGES.map((range) => (
+          <ToggleGroupItem key={range} value={String(range)}>
+            {rangeLabel(range)}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
