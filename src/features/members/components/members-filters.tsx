@@ -10,14 +10,18 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-import { KYC_STATUSES, type KycStatus, type SubscriptionFilter } from "../types"
+import {
+  CEYPASS_STATUSES,
+  type CeyPassStatus,
+  type SubscriptionFilter,
+} from "../types"
 import { useMemberFilters } from "../hooks/use-member-filters"
-import { kycLabel } from "./kyc-badge"
+import { ceypassLabel } from "./ceypass-badge"
 
 const ALL = "all"
-const kycItems: Record<string, string> = {
-  [ALL]: "All KYC statuses",
-  ...Object.fromEntries(KYC_STATUSES.map((s) => [s, kycLabel(s)])),
+const ceypassItems: Record<string, string> = {
+  [ALL]: "Any CeyPass status",
+  ...Object.fromEntries(CEYPASS_STATUSES.map((s) => [s, ceypassLabel[s]])),
 }
 const subscriptionItems: Record<string, string> = {
   [ALL]: "Any subscription",
@@ -60,7 +64,9 @@ function FilterSelect({
 
 export function MembersFilters() {
   const [filters, setFilters] = useMemberFilters()
-  const hasFilters = Boolean(filters.kyc || filters.subscription || filters.q)
+  const hasFilters = Boolean(
+    filters.ceypass || filters.subscription || filters.q
+  )
 
   return (
     <div className="flex flex-wrap items-end gap-2">
@@ -73,13 +79,16 @@ export function MembersFilters() {
         label="Search members"
       />
       <FilterSelect
-        label="KYC status"
-        items={kycItems}
-        value={filters.kyc}
-        onChange={(kyc) =>
-          void setFilters({ kyc: kyc as KycStatus | null, page: null })
+        label="CeyPass status"
+        items={ceypassItems}
+        value={filters.ceypass}
+        onChange={(ceypass) =>
+          void setFilters({
+            ceypass: ceypass as CeyPassStatus | null,
+            page: null,
+          })
         }
-        className="w-44"
+        className="w-48"
       />
       <FilterSelect
         label="Subscription"
@@ -98,7 +107,7 @@ export function MembersFilters() {
           variant="ghost"
           onClick={() =>
             void setFilters({
-              kyc: null,
+              ceypass: null,
               subscription: null,
               q: null,
               page: null,

@@ -8,12 +8,12 @@ import {
 
 import { PAGE_SIZES } from "@/components/data-table"
 
-import { KYC_STATUSES, SUBSCRIPTION_FILTERS } from "../types"
+import { CEYPASS_STATUSES, SUBSCRIPTION_FILTERS } from "../types"
 
 const filterParsers = {
   page: parseAsInteger.withDefault(1),
   pageSize: parseAsNumberLiteral(PAGE_SIZES).withDefault(20),
-  kyc: parseAsStringLiteral(KYC_STATUSES),
+  ceypass: parseAsStringLiteral(CEYPASS_STATUSES),
   subscription: parseAsStringLiteral(SUBSCRIPTION_FILTERS),
   q: parseAsString,
   /** Member open in the details sheet */

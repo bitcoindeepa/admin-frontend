@@ -34,13 +34,13 @@ import {
   BitcoinKpi,
   CollectedKpi,
   FeesKpi,
-  KycApprovedKpi,
+  CeyPassConnectedKpi,
   MembersKpi,
   SoldKpi,
   SubscriptionsKpi,
   UnsettledKpi,
 } from "./kpi-widgets"
-import { KycFunnelWidget } from "./kyc-funnel"
+import { CeyPassStatusWidget } from "./ceypass-status"
 import { LiquidityWidget } from "./liquidity"
 import { NeedsAttentionWidget } from "./needs-attention"
 import { NewMembersWidget } from "./new-members-chart"
@@ -108,12 +108,13 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     defaultSpan: 3,
     Component: UnsettledKpi,
   },
+  // Ids kept from the KYC widgets these replace, so saved layouts still place them
   "kyc-approved": {
-    title: "KYC approved",
-    description: "Approved members and the share of all members",
+    title: "Connected to CeyPass",
+    description: "Members connected to CeyPass and not blocked",
     icon: BadgeCheckIcon,
     defaultSpan: 3,
-    Component: KycApprovedKpi,
+    Component: CeyPassConnectedKpi,
   },
   "needs-attention": {
     title: "Needs attention",
@@ -140,12 +141,12 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     Component: NewMembersWidget,
   },
   "kyc-funnel": {
-    title: "KYC funnel",
-    description: "Members per KYC status",
+    title: "CeyPass status",
+    description: "Members per CeyPass status",
     icon: ShieldCheckIcon,
     defaultSpan: 6,
     link: { to: "/members", label: "Members" },
-    Component: KycFunnelWidget,
+    Component: CeyPassStatusWidget,
   },
   "system-health": {
     title: "System health",
