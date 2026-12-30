@@ -1,3 +1,5 @@
+import { MemberName } from "@/components/member-name"
+
 /** Who a member is, as the backend sends it on admin lists */
 export interface MemberIdentity {
   /** Member ID (a UUID; older members may still have their Telegram ID here) */
@@ -43,10 +45,10 @@ export function memberHandles(member: MemberIdentity): string {
 export function MemberLabel({ member }: { member: MemberIdentity }) {
   return (
     <div className="flex flex-col">
-      <span>{member.name || "—"}</span>
-      <span className="text-xs text-muted-foreground">
+      <MemberName>{member.name || "—"}</MemberName>
+      <MemberName className="text-xs text-muted-foreground">
         {memberHandles(member)}
-      </span>
+      </MemberName>
     </div>
   )
 }

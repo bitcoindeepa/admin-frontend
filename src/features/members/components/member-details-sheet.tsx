@@ -22,8 +22,10 @@ import type { Member } from "../types"
 
 import { CeyPassBadge, ceypassHelp } from "./ceypass-badge"
 import { KycBadge } from "./kyc-badge"
+import { MemberProfitSection } from "./member-profit"
 import { MemberWalletsAndBanks } from "./member-wallets-banks"
 import { handle, telegramIdOf } from "@/components/member-label"
+import { MemberName } from "@/components/member-name"
 
 export function MemberDetailsSheet({
   member,
@@ -39,7 +41,7 @@ export function MemberDetailsSheet({
           <>
             <SheetHeader>
               <SheetTitle className="flex items-center gap-2">
-                {member.name || "Unnamed member"}
+                <MemberName>{member.name || "Unnamed member"}</MemberName>
                 <KycBadge status={member.kycStatus} />
                 {member.retiredAt && (
                   <StatusBadge tone="neutral">Retired</StatusBadge>
@@ -79,16 +81,20 @@ export function MemberDetailsSheet({
               )}
               <DetailSection title="Contact">
                 <DetailRow label="Telegram">
-                  {handle(member?.tgUsername)}
+                  <MemberName>{handle(member?.tgUsername)}</MemberName>
                 </DetailRow>
                 <DetailRow label="Telegram ID">
                   {telegramIdOf(member) ?? "No Telegram"}
                 </DetailRow>
                 <DetailRow label="App user">
-                  {handle(member?.username)}
+                  <MemberName>{handle(member?.username)}</MemberName>
                 </DetailRow>
-                <DetailRow label="Email">{member.email ?? "—"}</DetailRow>
-                <DetailRow label="Phone">{member.phone ?? "—"}</DetailRow>
+                <DetailRow label="Email">
+                  <MemberName>{member.email ?? "—"}</MemberName>
+                </DetailRow>
+                <DetailRow label="Phone">
+                  <MemberName>{member.phone ?? "—"}</MemberName>
+                </DetailRow>
                 <DetailRow label="City">{member.city ?? "—"}</DetailRow>
                 <DetailRow label="Country">{member.country ?? "—"}</DetailRow>
                 <DetailRow label="Joined">
@@ -116,6 +122,7 @@ export function MemberDetailsSheet({
                   </span>
                 </DetailRow>
               </DetailSection>
+              <MemberProfitSection member={member} />
               <MemberWalletsAndBanks memberId={member.id} />
             </div>
             <SheetFooter className="border-t">

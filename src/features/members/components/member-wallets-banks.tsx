@@ -1,4 +1,5 @@
 import { DetailRow, DetailSection } from "@/components/detail-list"
+import { MemberName } from "@/components/member-name"
 import { StatusBadge, type StatusTone } from "@/components/status-badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDateTime } from "@/lib/format"
@@ -24,7 +25,15 @@ function walletTitle(wallet: MemberWallet) {
 
 function WalletRow({ wallet }: { wallet: MemberWallet }) {
   return (
-    <DetailRow label={wallet.label ?? walletTitle(wallet)}>
+    <DetailRow
+      label={
+        wallet.label ? (
+          <MemberName>{wallet.label}</MemberName>
+        ) : (
+          walletTitle(wallet)
+        )
+      }
+    >
       {wallet.closedAt ? (
         <StatusBadge tone="neutral">Closed</StatusBadge>
       ) : wallet.ceypassTelegram === "unlinked" ? (
@@ -55,7 +64,7 @@ function BankRow({ account }: { account: MemberBankAccount }) {
         </StatusBadge>
       </span>
       <span className="block text-xs font-normal text-muted-foreground">
-        {account.holderName}
+        <MemberName>{account.holderName}</MemberName>
         {account.isDefault ? " · CeyPass default" : ""}
         {account.isDefault === null && account.fromCeyPass
           ? " · from CeyPass"
